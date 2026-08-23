@@ -7,10 +7,10 @@ A full-stack food ordering system for campus canteens. Students browse the menu,
 - **Menu browsing** with category filters and search
 - **Cart management** with server-side price validation (₹50 minimum order)
 - **Razorpay payments** — hosted checkout in test/live mode with signed demo fallback
-- **OTP-based authentication** — email verification, password reset, and rate-limited OTP flows
+- **OTP-based authentication** — email verification and password reset
 - **Role-based dashboards** — separate views for users, sellers, and admins
 - **Real-time order updates** via Socket.io (order created / status changed)
-- **Secure pickup verification** — encrypted QR code + 6-digit PIN with expiry and brute-force lockout
+- **Secure pickup verification** — encrypted QR code + 6-digit PIN with expiry
 - **Analytics & reports** — revenue charts, order stats, and Excel export
 - **Admin menu management** — CRUD food items with image upload
 - **Restaurant settings** — logo, name, and configuration
@@ -28,10 +28,10 @@ A full-stack food ordering system for campus canteens. Students browse the menu,
 | Styling      | Tailwind CSS 4                              |
 | Charts       | Recharts                                    |
 | Icons        | Lucide React                                |
-| Payments     | @stripe/react-stripe-js, Razorpay           |
+| Payments     | Razorpay Checkout                           |
 | QR Codes     | qrcode.react, html5-qrcode                  |
 | Realtime     | socket.io-client                            |
-| Export       | xlsx                                        |
+| Export       | Browser CSV export                          |
 
 **Backend**
 
@@ -40,10 +40,9 @@ A full-stack food ordering system for campus canteens. Students browse the menu,
 | Runtime      | Node.js + Express 5                         |
 | Database     | MongoDB with Mongoose                       |
 | Auth         | JWT + bcrypt, OTP via Nodemailer            |
-| Payments     | Razorpay (primary), Stripe                  |
+| Payments     | Razorpay + signed local demo sessions       |
 | Realtime     | Socket.io                                   |
 | Uploads      | Multer                                      |
-| Cache        | Redis (optional — pickup tokens & rate limits) |
 | Security     | HMAC-SHA256 hashing, AES-256-GCM encryption, timing-safe comparison |
 
 ## Repository Structure
@@ -51,38 +50,28 @@ A full-stack food ordering system for campus canteens. Students browse the menu,
 ```text
 campus-canteen/
 ├── backend/
-│   ├── config/           # Database connection
-│   ├── controllers/      # Route handlers (auth, orders, payments, etc.)
-│   ├── middleware/        # JWT auth, role authorization, rate limiting, security headers, file upload
-│   ├── models/           # Mongoose schemas (User, Order, FoodItem, Restaurant, OTP)
-│   ├── realtime/         # Socket.io initialization and event emitters
-│   ├── routes/           # Express route definitions
-│   ├── scripts/          # Demo data seeder
+│   ├── src/
+│   │   ├── app.js        # Express instance, middleware, routes, and error handlers
+│   │   ├── config/       # Database and CORS configuration
+│   │   ├── controllers/  # Route handlers (auth, orders, payments, etc.)
+│   │   ├── middleware/   # JWT auth, role authorization, security headers, file upload
+│   │   ├── models/       # Mongoose schemas, including idempotent payment sessions
+│   │   ├── realtime/     # Socket.io initialization and event emitters
+│   │   ├── routes/       # Express route definitions (`*.routes.js`)
+│   │   ├── scripts/      # Demo data seeder
+│   │   ├── services/     # Reusable auth, OTP, payment, and pickup business logic
+│   │   └── utils/        # Order pricing, pickup credential helpers
 │   ├── test/             # Node.js test runner tests
 │   ├── uploads/          # User-uploaded images (gitignored)
-│   ├── utils/            # Order pricing, pickup credential helpers
-│   ├── server.js         # App entry point
+│   ├── server.js         # Environment, database, HTTP, Socket.IO, and process startup
 │   └── .env.example      # Environment variable template
 │
 └── e-canteen/
-    ├── public/           # Static assets
     └── src/
-        ├── components/
-        │   ├── dashboard/
-        │   │   ├── admin/    # Admin dashboard, analytics, menu CRUD, reports, settings
-        │   │   ├── seller/   # Seller dashboard, order management, profile
-        │   │   ├── user/     # User dashboard, menu, cart, orders, profile
-        │   │   └── common/   # Header, sidebar, modal, loading spinner
-        │   ├── Login.jsx
-        │   ├── RegisterWithOTP.jsx
-        │   ├── ForgotPassword.jsx
-        │   ├── VerifyEmail.jsx
-        │   ├── LandingPage.jsx
-        │   ├── RazorpayDemoPayment.jsx
-        │   ├── StripePayment.jsx
-        │   └── layouts/      # Layout wrappers
-        ├── context/          # DashboardContext (auth, cart, orders, socket state)
-        ├── App.jsx           # Router & route definitions
+        ├── app/              # Application shell, routes, and dashboard provider
+        ├── features/         # Auth, home, checkout, user, seller, and admin workflows
+        ├── shared/           # Reusable UI, hooks, API client, and session storage
+        ├── index.css         # Tailwind theme and global styles
         └── main.jsx          # React entry point
 ```
 
@@ -115,12 +104,14 @@ PORT=5000
 CLIENT_URL=http://localhost:5173
 MONGODB_URI=mongodb://localhost:27017/food-ordering
 JWT_SECRET=replace_with_a_long_random_secret
-GOOGLE_CLIENT_ID=your_google_oauth_web_client_id.apps.googleusercontent.com
+OTP_SECRET=replace_with_a_separate_long_random_secret
+PICKUP_SECRET=replace_with_a_separate_long_random_secret
 
 # Optional: add Razorpay Test Mode keys to use hosted checkout.
 # Without them, the app uses the signed local demo payment simulator.
 RAZORPAY_KEY_ID=rzp_test_replace_me
 RAZORPAY_KEY_SECRET=replace_me
+RAZORPAY_WEBHOOK_SECRET=replace_with_your_webhook_secret
 ```
 
 > [!TIP]
@@ -131,12 +122,11 @@ Optional variables (add to `.env` as needed):
 | Variable              | Purpose                                        |
 | --------------------- | ---------------------------------------------- |
 | `PICKUP_SECRET`       | Separate secret for pickup pass encryption (defaults to `JWT_SECRET`) |
+| `OTP_SECRET`          | Separate HMAC secret used to hash stored OTPs |
 | `PICKUP_TTL_SECONDS`  | Pickup pass expiry (default `1800` = 30 min)   |
-| `REDIS_URL`           | Redis connection for pickup token cache & rate limiting |
-| `STRIPE_SECRET_KEY`   | Stripe secret key (if using Stripe payments)   |
+| `RAZORPAY_WEBHOOK_SECRET` | Validates asynchronous Razorpay payment callbacks |
 | `EMAIL_USER`          | Gmail address for OTP emails                   |
 | `EMAIL_PASS`          | Gmail app password                             |
-| `GOOGLE_CLIENT_ID`    | Google OAuth 2.0 Web client ID (same value as frontend) |
 
 ### Frontend
 
@@ -149,10 +139,7 @@ Create a `.env` file in `e-canteen/`:
 
 ```env
 VITE_API_URL=http://localhost:5000
-VITE_GOOGLE_CLIENT_ID=your_google_oauth_web_client_id.apps.googleusercontent.com
 ```
-
-For Google login/register, create an OAuth 2.0 **Web application** client in Google Cloud Console. Add `http://localhost:5173` under **Authorized JavaScript origins**, then place the same client ID in both environment files as shown above. Restart both servers after changing environment variables. Google sign-in always creates a `user`/Student account; seller and admin roles must still be assigned through your trusted administrative flow.
 
 ## Run Locally
 
@@ -177,8 +164,7 @@ The frontend opens at **http://localhost:5173** and proxies API calls to port 50
 When a seller marks a paid order as **ready**, the API creates an encrypted, expiring pickup pass. The customer can display its QR code or six-digit fallback PIN. Sellers must verify one of those credentials before the order can move from `ready` to `completed`.
 
 - Credentials are encrypted with **AES-256-GCM** and verified via **HMAC-SHA256** with timing-safe comparison
-- Verification is limited to **5 failed attempts** before a **5-minute lockout**
-- Redis is optional — when `REDIS_URL` is configured, it stores short-lived pickup-token mappings and rate limits; MongoDB remains the permanent audit source
+- Pickup credentials expire automatically and are stored with the order in MongoDB
 - Counter QR scanners can enter the QR token directly into the seller verification field
 
 ## Available Scripts
@@ -189,6 +175,7 @@ When a seller marks a paid order as **ready**, the API creates an encrypted, exp
 | --------------- | -------------------------------------------- |
 | `npm run dev`   | Start the API with nodemon (hot reload)      |
 | `npm start`     | Run the API in production mode               |
+| `npm test`      | Run backend security and business-rule tests |
 
 ### Frontend
 
@@ -234,11 +221,14 @@ All routes are prefixed with `/api`. Protected routes require a `Bearer` token i
 | ------ | --------------------- | ------------- | ------------------------- |
 | GET    | `/`                   | Yes           | List orders (filtered by role) |
 | GET    | `/stats/overview`     | Seller/Admin  | Order statistics           |
+| GET    | `/analytics/overview` | Admin         | Server-side dashboard aggregation |
+| GET    | `/reports/rows`       | Admin         | Complete report rows for a selected period |
 | GET    | `/:id`                | Yes           | Get order details          |
 | GET    | `/:id/pickup-pass`    | User          | Get encrypted pickup pass  |
-| POST   | `/`                   | Yes           | Create a new order         |
+| POST   | `/`                   | Yes           | Disabled; orders require verified payment |
 | PATCH  | `/:id/status`         | Seller/Admin  | Update order status        |
 | POST   | `/:id/verify-pickup`  | Seller/Admin  | Verify pickup credentials  |
+| POST   | `/:id/pickup-pass/reissue` | Seller/Admin | Reissue an expired/locked pass |
 
 ### Payments — `/api/payment`
 
@@ -246,6 +236,7 @@ All routes are prefixed with `/api`. Protected routes require a `Bearer` token i
 | ------ | ------------------ | ---- | --------------------------- |
 | POST   | `/razorpay/order`  | Yes  | Create a Razorpay order     |
 | POST   | `/razorpay/verify` | Yes  | Verify Razorpay payment     |
+| POST   | `/razorpay/webhook`| Razorpay signature | Process captured-payment callback |
 | GET    | `/status`          | No   | Get payment gateway status  |
 
 ### Restaurant — `/api/restaurant`
@@ -286,7 +277,6 @@ The server authenticates WebSocket connections using the same JWT token. Clients
 - Uploaded files are served from `/uploads`
 - Demo data can be initialized through the admin-only `POST /api/init-demo` route
 - The server sets security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) on every response
-- Auth and OTP routes are rate limited (10 req/15 min for auth, 5 req/10 min for OTP)
 - Request body size is limited to 1 MB
 
 ## Future Enhancements
@@ -301,6 +291,7 @@ The server authenticates WebSocket connections using the same JWT token. Clients
 - [ ] Advanced analytics dashboard
 - [ ] PDF invoice generation
 - [ ] WhatsApp order notifications
+- [ ] Rate limiting for authentication, OTP, and pickup verification
 
 ---
 
@@ -324,7 +315,6 @@ This project is licensed under the MIT License — see the [LICENSE](LICENSE) fi
 
 - [MongoDB University](https://university.mongodb.com/) for database tutorials
 - [Razorpay Documentation](https://razorpay.com/docs/) for payment integration guides
-- [Stripe Documentation](https://stripe.com/docs) for payment integration guides
 - [React Documentation](https://react.dev/) for frontend best practices
 - [Lucide Icons](https://lucide.dev/) for beautiful icons
 - [Recharts](https://recharts.org/) for data visualization

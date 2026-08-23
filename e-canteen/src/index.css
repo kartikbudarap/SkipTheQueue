@@ -56,7 +56,13 @@ html {
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family:
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
   background-color: var(--color-surface-50);
   color: var(--color-surface-800);
   line-height: 1.6;
@@ -111,8 +117,12 @@ body {
 }
 
 @keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes slide-in-left {
@@ -138,24 +148,44 @@ body {
 }
 
 @keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
 }
 
 @keyframes pulse-subtle {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
 }
 
 @keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
 }
 
 @keyframes gradient {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
 }
 
 @keyframes scale-in {
@@ -170,35 +200,70 @@ body {
 }
 
 @keyframes spin-slow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Utility classes for animations */
-.animate-fade-in-down { animation: fade-in-down 0.3s ease-out; }
-.animate-fade-in-up { animation: fade-in-up 0.3s ease-out; }
-.animate-fade-in { animation: fade-in 0.3s ease-out; }
-.animate-slide-in-left { animation: slide-in-left 0.3s ease-out; }
-.animate-slide-in-right { animation: slide-in-right 0.4s ease-out; }
-.animate-float { animation: float 3s ease-in-out infinite; }
-.animate-scale-in { animation: scale-in 0.2s ease-out; }
+.animate-fade-in-down {
+  animation: fade-in-down 0.3s ease-out;
+}
+.animate-fade-in-up {
+  animation: fade-in-up 0.3s ease-out;
+}
+.animate-fade-in {
+  animation: fade-in 0.3s ease-out;
+}
+.animate-slide-in-left {
+  animation: slide-in-left 0.3s ease-out;
+}
+.animate-slide-in-right {
+  animation: slide-in-right 0.4s ease-out;
+}
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+.animate-scale-in {
+  animation: scale-in 0.2s ease-out;
+}
 .animate-gradient {
   background-size: 200% auto;
   animation: gradient 3s linear infinite;
 }
 .animate-shimmer {
-  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.4) 50%,
+    transparent 100%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
 }
 
 /* Stagger children */
-.stagger-children > *:nth-child(1) { animation-delay: 0ms; }
-.stagger-children > *:nth-child(2) { animation-delay: 50ms; }
-.stagger-children > *:nth-child(3) { animation-delay: 100ms; }
-.stagger-children > *:nth-child(4) { animation-delay: 150ms; }
-.stagger-children > *:nth-child(5) { animation-delay: 200ms; }
-.stagger-children > *:nth-child(6) { animation-delay: 250ms; }
+.stagger-children > *:nth-child(1) {
+  animation-delay: 0ms;
+}
+.stagger-children > *:nth-child(2) {
+  animation-delay: 50ms;
+}
+.stagger-children > *:nth-child(3) {
+  animation-delay: 100ms;
+}
+.stagger-children > *:nth-child(4) {
+  animation-delay: 150ms;
+}
+.stagger-children > *:nth-child(5) {
+  animation-delay: 200ms;
+}
+.stagger-children > *:nth-child(6) {
+  animation-delay: 250ms;
+}
 
 /* ============================================
    GLASS MORPHISM
@@ -241,7 +306,7 @@ body {
 
 /* Badge pulse dot */
 .badge-pulse::after {
-  content: '';
+  content: "";
   position: absolute;
   top: -1px;
   right: -1px;
@@ -272,8 +337,9 @@ body {
    ============================================ */
 
 .sidebar-transition {
-  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-              transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Mobile sidebar overlay */
@@ -298,7 +364,9 @@ body {
    ============================================ */
 
 .toast-enter {
-  animation: slide-in-right 0.3s ease-out, fade-in 0.3s ease-out;
+  animation:
+    slide-in-right 0.3s ease-out,
+    fade-in 0.3s ease-out;
 }
 
 .toast-exit {
@@ -312,7 +380,11 @@ body {
 
 .dashboard-surface {
   background:
-    radial-gradient(circle at 92% 0%, rgba(239, 106, 58, 0.08), transparent 28rem),
+    radial-gradient(
+      circle at 92% 0%,
+      rgba(239, 106, 58, 0.08),
+      transparent 28rem
+    ),
     linear-gradient(180deg, #f8f6f1 0%, #f2efe8 100%);
 }
 
@@ -390,7 +462,9 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
