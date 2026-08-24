@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { KeyRound, Loader2, ShieldCheck, X } from "lucide-react";
+import { KeyRound, Loader2, RefreshCw, ShieldCheck, X } from "lucide-react";
 
 export default function PickupPass({ orderId, orderNumber, getPickupPass }) {
   const [pass, setPass] = useState(null);
@@ -8,9 +8,7 @@ export default function PickupPass({ orderId, orderNumber, getPickupPass }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const showPass = async () => {
-    setOpen(true);
-    if (pass) return;
+  const loadPass = async () => {
     setLoading(true);
     setError("");
     try {
@@ -20,6 +18,11 @@ export default function PickupPass({ orderId, orderNumber, getPickupPass }) {
     } finally {
       setLoading(false);
     }
+  };
+
+  const showPass = () => {
+    setOpen(true);
+    if (!pass && !loading) loadPass();
   };
 
   return (
@@ -54,9 +57,17 @@ export default function PickupPass({ orderId, orderNumber, getPickupPass }) {
               <Loader2 className="mx-auto mt-8 h-8 w-8 animate-spin text-orange-500" />
             )}
             {error && (
-              <p className="mt-6 rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700">
-                {error}
-              </p>
+              <div className="mt-6 rounded-2xl bg-red-50 p-4">
+                <p className="text-sm font-semibold text-red-700">{error}</p>
+                <button
+                  type="button"
+                  onClick={loadPass}
+                  disabled={loading}
+                  className="mt-3 inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-bold text-red-700 shadow-sm transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <RefreshCw className="h-4 w-4" /> Try again
+                </button>
+              </div>
             )}
             {pass && (
               <div className="mt-6">

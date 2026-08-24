@@ -29,10 +29,10 @@ export default function OrderItem({ order, getPickupPass }) {
   };
 
   return (
-    <div className="bg-white border border-gray-200 p-6 rounded-xl shadow-sm hover:shadow-md transition-all duration-300">
-      <div className="flex justify-between items-start mb-4">
-        <div>
-          <p className="font-bold text-gray-900 text-lg">
+    <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition-all duration-300 hover:shadow-md sm:p-6">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <p className="break-words text-base font-bold text-gray-900 sm:text-lg">
             Order #{order.orderNumber || order._id?.slice(-8).toUpperCase()}
           </p>
           <p className="text-gray-600 text-sm">
@@ -49,7 +49,7 @@ export default function OrderItem({ order, getPickupPass }) {
           </p>
         </div>
         <span
-          className={`px-3 py-1 rounded-full text-sm font-medium border ${getStatusColor(order.status)}`}
+          className={`w-fit shrink-0 rounded-full border px-3 py-1 text-xs font-medium sm:text-sm ${getStatusColor(order.status)}`}
         >
           {order.status ? order.status.toUpperCase() : "PENDING"}
         </span>
@@ -62,9 +62,9 @@ export default function OrderItem({ order, getPickupPass }) {
             order.items.map((item, index) => (
               <div
                 key={index}
-                className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                className="grid grid-cols-[1fr_auto] items-center gap-3 rounded-lg bg-gray-50 p-3"
               >
-                <div className="flex items-center gap-3">
+                <div className="flex min-w-0 items-center gap-3">
                   {item.foodItem?.image && (
                     <img
                       src={item.foodItem.image}
@@ -72,8 +72,8 @@ export default function OrderItem({ order, getPickupPass }) {
                       className="w-12 h-12 object-cover rounded"
                     />
                   )}
-                  <div>
-                    <p className="font-medium text-gray-900">
+                  <div className="min-w-0">
+                    <p className="truncate font-medium text-gray-900">
                       {item.foodItem?.name || item.name}
                     </p>
                     <p className="text-gray-600 text-sm">
@@ -99,8 +99,8 @@ export default function OrderItem({ order, getPickupPass }) {
           getPickupPass={getPickupPass}
         />
       )}
-      <div className="flex justify-between items-center pt-4 border-t border-gray-100">
-        <span className="text-lg font-bold text-orange-500">
+      <div className="flex flex-col gap-2 border-t border-gray-100 pt-4 min-[390px]:flex-row min-[390px]:items-center min-[390px]:justify-between">
+        <span className="text-base font-bold text-orange-500 sm:text-lg">
           Total: ₹{order.total}
         </span>
         <div className="flex items-center gap-2 text-gray-500">

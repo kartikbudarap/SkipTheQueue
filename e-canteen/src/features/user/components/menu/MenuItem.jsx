@@ -21,9 +21,9 @@ export default function MenuItem({ item, addToCart }) {
       )}
 
       <div className="p-4">
-        <div className="flex justify-between items-start mb-2">
-          <h3 className="font-bold text-lg text-gray-900">{item.name}</h3>
-          <span className="bg-orange-100 text-orange-600 px-2 py-1 rounded-full text-sm font-medium">
+        <div className="mb-2 flex items-start justify-between gap-3">
+          <h3 className="min-w-0 break-words text-lg font-bold text-gray-900">{item.name}</h3>
+          <span className="shrink-0 rounded-full bg-orange-100 px-2 py-1 text-xs font-medium text-orange-600 sm:text-sm">
             {item.category}
           </span>
         </div>

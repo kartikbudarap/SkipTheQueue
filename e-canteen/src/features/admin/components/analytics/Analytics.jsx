@@ -214,7 +214,7 @@ export default function Analytics({
             {(analytics?.recentOrders || orders.slice(0, 6)).map((order) => (
               <div
                 key={order._id || order.id}
-                className="grid grid-cols-[auto_1fr_auto] items-center gap-3 px-5 py-4 sm:px-6"
+                className="grid grid-cols-[auto_1fr] items-center gap-3 px-4 py-4 sm:grid-cols-[auto_1fr_auto] sm:px-6"
               >
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#f5f2ec] text-slate-500">
                   <Utensils className="h-4 w-4" />
@@ -238,7 +238,7 @@ export default function Analytics({
                       : "Recent"}
                   </p>
                 </div>
-                <div className="text-right">
+                <div className="col-start-2 flex items-center justify-between gap-3 text-left sm:col-start-auto sm:block sm:text-right">
                   <p className="text-sm font-black">{money(order.total)}</p>
                   <span
                     className={`mt-1 inline-flex rounded-full px-2 py-1 text-[10px] font-black capitalize ${statusStyle[order.status] || statusStyle.pending}`}

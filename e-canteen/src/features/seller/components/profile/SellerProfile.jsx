@@ -47,12 +47,12 @@ export default function SellerProfile({
 
   return (
     <div className="space-y-6">
-      <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
-        <div className="flex justify-between items-center mb-6">
+      <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
+        <div className="mb-6 flex flex-col gap-3 min-[430px]:flex-row min-[430px]:items-center min-[430px]:justify-between">
           <h2 className="text-2xl font-bold text-gray-900">My Profile</h2>
           <button
             onClick={isEditing ? handleCancel : () => setIsEditing(true)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-200 ${
+            className={`flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2 transition-all duration-200 min-[430px]:w-auto ${
               isEditing
                 ? "bg-gray-500 hover:bg-gray-600 text-white"
                 : "bg-orange-500 hover:bg-orange-600 text-white"
@@ -184,7 +184,7 @@ export default function SellerProfile({
               />
             </div>
 
-            <div className="flex gap-3 pt-4">
+            <div className="flex flex-col-reverse gap-3 pt-4 min-[390px]:flex-row">
               <button
                 type="button"
                 onClick={handleCancel}
@@ -206,7 +206,7 @@ export default function SellerProfile({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg">
                 <User className="w-5 h-5 text-orange-500" />
-                <div>
+                <div className="min-w-0">
                   <p className="text-sm text-gray-600">Full Name</p>
                   <p className="font-medium text-gray-900">
                     {sellerProfile.name}
@@ -216,9 +216,9 @@ export default function SellerProfile({
 
               <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg">
                 <Phone className="w-5 h-5 text-orange-500" />
-                <div>
+                <div className="min-w-0">
                   <p className="text-sm text-gray-600">Phone Number</p>
-                  <p className="font-medium text-gray-900">
+                  <p className="break-all font-medium text-gray-900">
                     {sellerProfile.phone}
                   </p>
                 </div>
@@ -226,7 +226,7 @@ export default function SellerProfile({
 
               <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg">
                 <Mail className="w-5 h-5 text-orange-500" />
-                <div>
+                <div className="min-w-0">
                   <p className="text-sm text-gray-600">Email Address</p>
                   <p className="font-medium text-gray-900">
                     {sellerProfile.email}

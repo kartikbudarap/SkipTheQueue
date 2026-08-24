@@ -55,23 +55,23 @@ export default function Header({
   };
 
   return (
-    <header className="sticky top-0 z-30 flex min-h-20 items-center gap-4 border-b border-[#e7e3dc] bg-[#faf9f6]/95 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+    <header className="mobile-safe-top sticky top-0 z-30 flex min-h-16 items-center gap-2 border-b border-[#e7e3dc] bg-[#faf9f6]/95 px-3 py-2 backdrop-blur-xl sm:min-h-20 sm:gap-4 sm:px-6 sm:py-0 lg:px-8">
       <button
         onClick={() => setSidebarOpen(true)}
-        className="rounded-xl border border-[#e4dfd6] bg-white p-2.5 text-slate-600 shadow-sm hover:text-slate-950 lg:hidden"
+        className="shrink-0 rounded-xl border border-[#e4dfd6] bg-white p-2.5 text-slate-600 shadow-sm hover:text-slate-950 lg:hidden"
         aria-label="Open navigation"
       >
         <Menu className="h-5 w-5" />
       </button>
       <div className="min-w-0">
-        <h1 className="truncate text-xl font-black tracking-[-0.03em] text-[#17211b] sm:text-2xl">
+        <h1 className="truncate text-lg font-black tracking-[-0.03em] text-[#17211b] sm:text-2xl">
           {pageTitle}
         </h1>
         <p className="mt-0.5 hidden text-xs font-medium text-slate-500 sm:block">
           {roleCopy[role]}
         </p>
       </div>
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-2">
         {role === "user" && cart && (
           <button
             onClick={() => setActiveTab("cart")}
@@ -101,7 +101,7 @@ export default function Header({
             )}
           </button>
           {notificationsOpen && (
-            <div className="absolute right-0 top-14 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-[#e3ddd4] bg-white shadow-[0_24px_70px_rgba(23,33,27,.18)]">
+            <div className="fixed inset-x-3 top-[4.75rem] max-h-[calc(100dvh-5.5rem)] overflow-hidden rounded-2xl border border-[#e3ddd4] bg-white shadow-[0_24px_70px_rgba(23,33,27,.18)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-14 sm:w-[min(22rem,calc(100vw-2rem))]">
               <div className="flex items-center justify-between border-b border-[#eeeae3] px-4 py-3">
                 <div>
                   <p className="text-sm font-black text-[#17211b]">
@@ -170,7 +170,7 @@ export default function Header({
           )}
         </div>
         <div className="ml-1 hidden h-9 w-px bg-[#e4dfd6] sm:block" />
-        <div className="ml-1 flex items-center gap-2.5 rounded-2xl p-1.5 pr-3">
+        <div className="ml-0.5 flex items-center gap-2.5 rounded-2xl p-1 sm:ml-1 sm:p-1.5 sm:pr-3">
           <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#17211b] text-sm font-black text-white">
             {name.charAt(0).toUpperCase()}
           </span>

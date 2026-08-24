@@ -224,7 +224,7 @@ export default function LandingPage() {
 
       <section
         id="home"
-        className="relative mx-4 mt-24 overflow-hidden rounded-[2rem] bg-[#17211b] pb-20 pt-16 text-white shadow-[0_32px_90px_rgba(23,33,27,.2)] sm:mx-6 sm:rounded-[2.5rem] sm:pb-24 sm:pt-20"
+        className="relative mx-3 mt-24 overflow-hidden rounded-[1.5rem] bg-[#17211b] pb-16 pt-12 text-white shadow-[0_32px_90px_rgba(23,33,27,.2)] sm:mx-6 sm:rounded-[2.5rem] sm:pb-24 sm:pt-20"
         style={{
           backgroundImage:
             "radial-gradient(circle at 1px 1px, rgba(255,255,255,.07) 1px, transparent 0)",
@@ -233,12 +233,12 @@ export default function LandingPage() {
       >
         <div className="absolute left-[-10rem] top-32 h-96 w-96 rounded-full bg-orange-500/25 blur-3xl" />
         <div className="absolute right-[-8rem] top-10 h-[32rem] w-[32rem] rounded-full bg-[#e6b85c]/15 blur-3xl" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1.02fr_.98fr]">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-8 lg:grid-cols-[1.02fr_.98fr] lg:gap-14">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-3.5 py-2 text-[11px] font-black uppercase tracking-[.16em] text-orange-700">
               <Sparkles className="h-3.5 w-3.5" /> Built for busy campus days
             </span>
-            <h1 className="mt-7 max-w-3xl text-[3.4rem] font-black leading-[.95] tracking-[-.06em] !text-white sm:text-6xl lg:text-[4.6rem]">
+            <h1 className="mt-7 max-w-3xl text-[2.75rem] font-black leading-[.95] tracking-[-.055em] !text-white min-[390px]:text-[3.15rem] sm:text-6xl lg:text-[4.6rem]">
               Good food.
               <br />
               <span className="text-orange-500">Zero queue.</span>
@@ -284,7 +284,7 @@ export default function LandingPage() {
           <div className="relative mx-auto w-full max-w-[34rem]">
             <div className="absolute -inset-5 rotate-2 rounded-[2.5rem] border border-white/10 bg-white/[.07] backdrop-blur" />
             <div className="relative overflow-hidden rounded-[2.25rem] border border-white/70 bg-white text-[#17211b] shadow-2xl">
-              <div className="relative h-64 overflow-hidden sm:h-72">
+              <div className="relative h-52 overflow-hidden min-[390px]:h-60 sm:h-72">
                 <img
                   src="https://images.unsplash.com/photo-1547592180-85f173990554?w=1200&auto=format&fit=crop"
                   alt="Fresh canteen meal"
@@ -336,7 +336,7 @@ export default function LandingPage() {
                 </div>
               </div>
             </div>
-            <div className="absolute -bottom-5 -left-3 flex items-center gap-3 rounded-2xl border border-white bg-white p-4 shadow-xl sm:-left-8">
+            <div className="absolute -bottom-5 -left-1 flex items-center gap-2 rounded-2xl border border-white bg-white p-3 shadow-xl sm:-left-8 sm:gap-3 sm:p-4">
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-700">
                 <QrCode className="h-5 w-5" />
               </span>
@@ -374,7 +374,7 @@ export default function LandingPage() {
             <span className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-3 py-1.5 text-[10px] font-black uppercase tracking-[.18em] text-orange-700">
               <Sparkles className="h-3.5 w-3.5" /> One simple workflow
             </span>
-            <h2 className="mt-5 max-w-lg text-4xl font-black leading-[1.02] tracking-[-.05em] sm:text-5xl">
+            <h2 className="mt-5 max-w-lg text-3xl font-black leading-[1.02] tracking-[-.05em] sm:text-5xl">
               Lunch ordering that feels effortless.
             </h2>
             <p className="mt-5 max-w-md text-base leading-7 text-slate-500">
@@ -511,7 +511,7 @@ export default function LandingPage() {
               <p className="text-xs font-black uppercase tracking-[.18em] text-orange-600">
                 From today's kitchen
               </p>
-              <h2 className="mt-4 text-4xl font-black tracking-[-.05em] sm:text-5xl">
+              <h2 className="mt-4 text-3xl font-black tracking-[-.05em] sm:text-5xl">
                 Popular right now.
               </h2>
               <p className="mt-4 max-w-xl text-base leading-7 text-slate-500">
@@ -605,7 +605,7 @@ export default function LandingPage() {
               <p className="mt-8 text-xs font-black uppercase tracking-[.18em] text-orange-300">
                 Secure pickup built in
               </p>
-              <h2 className="mt-4 text-4xl font-black tracking-[-.045em] !text-white">
+              <h2 className="mt-4 text-3xl font-black tracking-[-.045em] !text-white sm:text-4xl">
                 Only the right student gets the order.
               </h2>
               <p className="mt-5 max-w-lg text-sm leading-7 text-white/55">
@@ -619,7 +619,7 @@ export default function LandingPage() {
                     <p className="text-xs font-bold text-white/45">
                       Pickup PIN
                     </p>
-                    <p className="mt-1 font-mono text-3xl font-black tracking-[.22em]">
+                    <p className="mt-1 font-mono text-2xl font-black tracking-[.14em] min-[390px]:text-3xl min-[390px]:tracking-[.22em]">
                       482 915
                     </p>
                   </div>
@@ -635,7 +635,7 @@ export default function LandingPage() {
             <p className="text-xs font-black uppercase tracking-[.18em] text-orange-600">
               Better for everyone
             </p>
-            <h2 className="mt-4 text-4xl font-black tracking-[-.045em] sm:text-5xl">
+            <h2 className="mt-4 text-3xl font-black tracking-[-.045em] sm:text-5xl">
               A smoother break. A smarter kitchen.
             </h2>
             <div className="mt-8 space-y-4">
@@ -674,7 +674,7 @@ export default function LandingPage() {
             <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-3.5 py-2 text-[10px] font-black uppercase tracking-[.18em] text-[#ffd998]">
               <TimerReset className="h-3.5 w-3.5" /> Skip the lunch rush
             </span>
-            <h2 className="mt-6 max-w-2xl text-4xl font-black leading-[1.02] tracking-[-.045em] !text-white sm:text-5xl">
+            <h2 className="mt-6 max-w-2xl text-3xl font-black leading-[1.02] tracking-[-.045em] !text-white sm:text-5xl">
               Your next lunch break can be{" "}
               <span className="text-[#f36f3d]">queue-free.</span>
             </h2>

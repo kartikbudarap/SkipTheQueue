@@ -149,13 +149,13 @@ export default function RazorpayDemoPayment({
 
   return (
     <div
-      className="fixed inset-0 z-[100] grid place-items-center bg-[#17211b]/65 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] grid place-items-center overflow-y-auto bg-[#17211b]/65 p-2 backdrop-blur-sm sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="demo-payment-title"
     >
-      <div className="w-full max-w-md overflow-hidden rounded-[1.75rem] border border-white/70 bg-[#fbfaf7] shadow-2xl">
-        <header className="flex items-center justify-between border-b border-[#e8e2d8] px-6 py-5">
+      <div className="my-auto max-h-[calc(100dvh-1rem)] w-full max-w-md overflow-y-auto rounded-2xl border border-white/70 bg-[#fbfaf7] shadow-2xl sm:max-h-[calc(100dvh-2rem)] sm:rounded-[1.75rem]">
+        <header className="flex items-center justify-between border-b border-[#e8e2d8] px-4 py-4 sm:px-6 sm:py-5">
           <div>
             <p className="text-[10px] font-black uppercase tracking-[.18em] text-orange-600">
               Recruiter demo
@@ -173,7 +173,7 @@ export default function RazorpayDemoPayment({
           </button>
         </header>
 
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
           <div className="rounded-2xl bg-[#17211b] p-5 text-white">
             <div className="flex items-center justify-between">
               <div>

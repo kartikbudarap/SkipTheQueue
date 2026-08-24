@@ -163,7 +163,7 @@ export default function RestaurantSettings({
 
       <div className="grid gap-6 xl:grid-cols-[1.25fr_.75fr]">
         <section className="rounded-3xl border border-[#e5e0d7] bg-white p-5 sm:p-6">
-          <div className="flex items-start justify-between">
+          <div className="flex flex-col gap-3 min-[430px]:flex-row min-[430px]:items-start min-[430px]:justify-between">
             <div>
               <p className="text-sm font-black">Public profile</p>
               <p className="mt-1 text-xs text-slate-400">
@@ -172,7 +172,7 @@ export default function RestaurantSettings({
             </div>
             <button
               onClick={() => (isEditing ? cancelEditing() : setIsEditing(true))}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#f3f0ea] px-3 py-2 text-xs font-black hover:bg-orange-50 hover:text-orange-700"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#f3f0ea] px-3 py-2 text-xs font-black hover:bg-orange-50 hover:text-orange-700 min-[430px]:w-auto"
             >
               {isEditing ? (
                 <X className="h-4 w-4" />
@@ -224,7 +224,7 @@ export default function RestaurantSettings({
               </label>
               <button
                 disabled={loading}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#17211b] px-5 py-3 text-sm font-black text-white hover:bg-orange-600 disabled:opacity-50"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#17211b] px-5 py-3 text-sm font-black text-white hover:bg-orange-600 disabled:opacity-50 min-[390px]:w-auto"
               >
                 <Save className="h-4 w-4" />
                 {loading ? "Saving..." : "Save changes"}

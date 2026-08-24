@@ -14,7 +14,7 @@ export default function Cart({
   if (cart.length === 0) {
     return (
       <div className="max-w-4xl mx-auto h-[60vh] flex items-center justify-center animate-fade-in-up">
-        <div className="bg-white/50 backdrop-blur-sm border border-surface-200 rounded-3xl shadow-sm p-12 text-center max-w-sm w-full">
+        <div className="w-full max-w-sm rounded-3xl border border-surface-200 bg-white/50 p-6 text-center shadow-sm backdrop-blur-sm sm:p-12">
           <div className="w-20 h-20 bg-surface-100 rounded-full flex items-center justify-center mx-auto mb-6">
             <ShoppingCart className="w-10 h-10 text-surface-400" />
           </div>

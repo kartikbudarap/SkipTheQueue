@@ -50,15 +50,28 @@ export default function OrderManagement({
   refreshData,
   realtimeConnected,
 }) {
-  const [mobileLane, setMobileLane] = useState("pending");
+  const [selectedLane, setSelectedLane] = useState("pending");
   const [pickupOrder, setPickupOrder] = useState(null);
   const activeOrders = useMemo(
     () =>
       orders.filter(
         (order) => !["completed", "cancelled"].includes(order.status),
+    ),
+    [orders],
+  );
+  const laneOrders = useMemo(
+    () =>
+      Object.fromEntries(
+        lanes.map((lane) => [
+          lane.id,
+          orders.filter((order) => lane.statuses.includes(order.status)),
+        ]),
       ),
     [orders],
   );
+  const activeLane =
+    lanes.find((lane) => lane.id === selectedLane) || lanes[0];
+  const ActiveLaneIcon = activeLane.icon;
   const revenue = orders
     .filter((order) => order.status === "completed")
     .reduce((sum, order) => sum + Number(order.total || 0), 0);
@@ -127,113 +140,129 @@ export default function OrderManagement({
         ))}
       </section>
 
-      <div className="flex gap-2 overflow-x-auto lg:hidden">
+      <div
+        className="grid grid-cols-3 gap-2 rounded-3xl border border-[#e1dcd3] bg-[#efede8] p-2"
+        role="tablist"
+        aria-label="Order stages"
+      >
         {lanes.map((lane) => (
           <button
             key={lane.id}
-            onClick={() => setMobileLane(lane.id)}
-            className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-black ${mobileLane === lane.id ? "bg-[#17211b] text-white" : "border border-[#e1dcd3] bg-white text-slate-500"}`}
+            id={`order-tab-${lane.id}`}
+            type="button"
+            role="tab"
+            aria-selected={selectedLane === lane.id}
+            aria-controls="order-stage-panel"
+            onClick={() => setSelectedLane(lane.id)}
+            className={`flex min-w-0 items-center justify-between gap-0.5 rounded-2xl px-1.5 py-3 text-left transition sm:gap-3 sm:px-5 sm:py-4 ${selectedLane === lane.id ? "bg-[#17211b] text-white shadow-[0_8px_24px_rgba(23,33,27,.16)]" : "bg-white text-slate-500 hover:text-[#17211b]"}`}
           >
-            {lane.label} {"\u00B7"}{" "}
-            {
-              orders.filter((order) => lane.statuses.includes(order.status))
-                .length
-            }
+            <span className="flex min-w-0 items-center gap-3">
+              <span
+                className={`hidden h-9 w-9 shrink-0 place-items-center rounded-xl sm:grid ${selectedLane === lane.id ? "bg-white/10 text-white" : lane.tone}`}
+              >
+                {createElement(lane.icon, { className: "h-4 w-4" })}
+              </span>
+              <span className="truncate text-[10px] font-black sm:text-sm">
+                {lane.label}
+              </span>
+            </span>
+            <span
+              className={`grid h-5 min-w-5 shrink-0 place-items-center rounded-full px-1 text-[9px] font-black sm:h-7 sm:min-w-7 sm:px-2 sm:text-xs ${selectedLane === lane.id ? "bg-white text-[#17211b]" : "bg-[#efede8] text-slate-500"}`}
+            >
+              {laneOrders[lane.id].length}
+            </span>
           </button>
         ))}
       </div>
 
-      <section className="grid gap-5 lg:grid-cols-3">
-        {lanes.map((lane) => {
-          const laneOrders = orders.filter((order) =>
-            lane.statuses.includes(order.status),
-          );
-          const LaneIcon = lane.icon;
-          return (
-            <div
-              key={lane.id}
-              className={`${mobileLane !== lane.id ? "hidden lg:block" : ""} min-w-0 rounded-3xl bg-[#efede8] p-3`}
+      <section
+        id="order-stage-panel"
+        role="tabpanel"
+        aria-labelledby={`order-tab-${activeLane.id}`}
+        className="min-w-0 rounded-3xl bg-[#efede8] p-3 sm:p-5"
+      >
+        <header className="flex items-center justify-between gap-4 px-2 py-2">
+          <div className="flex items-center gap-3">
+            <span
+              className={`grid h-10 w-10 place-items-center rounded-xl ${activeLane.tone}`}
             >
-              <header className="flex items-center justify-between px-2 py-2">
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`grid h-8 w-8 place-items-center rounded-lg ${lane.tone}`}
-                  >
-                    <LaneIcon className="h-4 w-4" />
-                  </span>
-                  <h3 className="text-sm font-black">{lane.label}</h3>
-                </div>
-                <span className="grid h-6 min-w-6 place-items-center rounded-full bg-white px-1.5 text-xs font-black text-slate-500">
-                  {laneOrders.length}
-                </span>
-              </header>
-              <div className="mt-2 space-y-3">
-                {laneOrders.map((order) => {
-                  const action = nextAction[order.status];
-                  return (
-                    <article
-                      key={order._id || order.id}
-                      className="rounded-2xl border border-[#e1dcd3] bg-white p-4 shadow-[0_8px_24px_rgba(38,43,39,.04)]"
-                    >
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <p className="text-sm font-black">
-                            #{order.orderNumber || order._id?.slice(-6)}
-                          </p>
-                          <p className="mt-1 text-xs font-medium text-slate-400">
-                            {order.customerName ||
-                              order.user?.fullname ||
-                              "Customer"}
-                          </p>
-                        </div>
-                        <p className="text-sm font-black">
-                          {money(order.total)}
-                        </p>
-                      </div>
-                      <div className="my-4 space-y-2">
-                        {order.items?.slice(0, 3).map((item, index) => (
-                          <div
-                            key={item._id || index}
-                            className="flex justify-between text-xs"
-                          >
-                            <span className="font-medium text-slate-500">
-                              {item.quantity || 1}
-                              {"\u00D7"}{" "}
-                              {item.name || item.foodItem?.name || "Item"}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                      {action && (
-                        <button
-                          onClick={() =>
-                            order.status === "ready"
-                              ? setPickupOrder(order)
-                              : updateOrderStatus(
-                                  order._id || order.id,
-                                  action[1],
-                                )
-                          }
-                          className="w-full rounded-xl bg-[#17211b] px-3 py-2.5 text-xs font-black text-white hover:bg-orange-600"
-                        >
-                          {action[0]}
-                        </button>
-                      )}
-                    </article>
-                  );
-                })}
-                {!laneOrders.length && (
-                  <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center">
-                    <LaneIcon className="mx-auto h-7 w-7 text-slate-300" />
-                    <p className="mt-3 text-xs font-bold text-slate-400">
-                      No orders here
+              <ActiveLaneIcon className="h-5 w-5" />
+            </span>
+            <div>
+              <h3 className="text-base font-black">{activeLane.label}</h3>
+              <p className="mt-0.5 text-xs font-medium text-slate-400">
+                {laneOrders[activeLane.id].length === 1
+                  ? "1 order in this stage"
+                  : `${laneOrders[activeLane.id].length} orders in this stage`}
+              </p>
+            </div>
+          </div>
+        </header>
+        <div className="mt-3 grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {laneOrders[activeLane.id].map((order) => {
+            const action = nextAction[order.status];
+            return (
+              <article
+                key={order._id || order.id}
+                className="rounded-2xl border border-[#e1dcd3] bg-white p-4 shadow-[0_8px_24px_rgba(38,43,39,.04)]"
+              >
+                <div className="flex items-start justify-between">
+                  <div>
+                    <p className="text-sm font-black">
+                      #{order.orderNumber || order._id?.slice(-6)}
+                    </p>
+                    <p className="mt-1 text-xs font-medium text-slate-400">
+                      {order.customerName ||
+                        order.user?.fullname ||
+                        "Customer"}
                     </p>
                   </div>
+                  <p className="text-sm font-black">{money(order.total)}</p>
+                </div>
+                <div className="my-4 space-y-2">
+                  {order.items?.slice(0, 3).map((item, index) => (
+                    <div
+                      key={item._id || index}
+                      className="flex justify-between text-xs"
+                    >
+                      <span className="font-medium text-slate-500">
+                        {item.quantity || 1}
+                        {"\u00D7"}{" "}
+                        {item.name || item.foodItem?.name || "Item"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                {action && (
+                  <button
+                    onClick={() =>
+                      order.status === "ready"
+                        ? setPickupOrder(order)
+                        : updateOrderStatus(
+                            order._id || order.id,
+                            action[1],
+                          )
+                    }
+                    className="w-full rounded-xl bg-[#17211b] px-3 py-2.5 text-xs font-black text-white hover:bg-orange-600"
+                  >
+                    {action[0]}
+                  </button>
                 )}
-              </div>
+              </article>
+            );
+          })}
+          {!laneOrders[activeLane.id].length && (
+            <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center md:col-span-2 xl:col-span-3">
+              <ActiveLaneIcon className="mx-auto h-8 w-8 text-slate-300" />
+              <p className="mt-3 text-sm font-black text-slate-500">
+                No {activeLane.label.toLowerCase()}
+              </p>
+              <p className="mt-1 text-xs font-medium text-slate-400">
+                Orders will appear here automatically.
+              </p>
             </div>
-          );
-        })}
+          )}
+        </div>
       </section>
       {pickupOrder && (
         <VerifyPickupModal

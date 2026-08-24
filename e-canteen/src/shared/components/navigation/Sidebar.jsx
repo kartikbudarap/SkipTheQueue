@@ -43,7 +43,7 @@ export default function Sidebar({
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[272px] flex-col border-r border-[#e5e0d7] bg-[#faf9f6] text-[#17211b] shadow-[8px_0_30px_rgba(34,39,35,.04)] transition-transform duration-300 lg:static lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}
+        className={`fixed inset-y-0 left-0 z-50 flex w-[min(272px,calc(100vw-2rem))] flex-col border-r border-[#e5e0d7] bg-[#faf9f6] text-[#17211b] shadow-[8px_0_30px_rgba(34,39,35,.04)] transition-transform duration-300 lg:static lg:w-[272px] lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
         <div className="flex h-20 items-center gap-3 border-b border-[#e5e0d7] px-5">
           <div
@@ -119,7 +119,7 @@ export default function Sidebar({
           </div>
         )}
 
-        <div className="border-t border-[#e5e0d7] p-3">
+        <div className="mobile-safe-bottom border-t border-[#e5e0d7] p-3">
           <button
             onClick={onLogout}
             className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-slate-500 transition hover:bg-rose-50 hover:text-rose-700 focus-ring"

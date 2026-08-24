@@ -147,11 +147,11 @@ export default function Reports({ orders = [] }) {
             reconciliation.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="grid grid-cols-1 gap-2 min-[390px]:grid-cols-2">
           <select
             value={period}
             onChange={(event) => setPeriod(event.target.value)}
-            className="rounded-xl !border-white !bg-white px-4 py-3 text-sm font-black !text-[#17211b] outline-none shadow-sm"
+            className="w-full rounded-xl !border-white !bg-white px-4 py-3 text-sm font-black !text-[#17211b] outline-none shadow-sm"
           >
             <option className="text-slate-900" value="7">
               Last 7 days
@@ -165,7 +165,7 @@ export default function Reports({ orders = [] }) {
           </select>
           <button
             onClick={exportCsv}
-            className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-3 text-sm font-black hover:bg-orange-400"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 py-3 text-sm font-black hover:bg-orange-400"
           >
             <Download className="h-4 w-4" /> Export CSV
           </button>
@@ -307,7 +307,7 @@ export default function Reports({ orders = [] }) {
           </div>
           <FileBarChart className="h-5 w-5 text-slate-300" />
         </header>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto overscroll-x-contain" tabIndex="0" aria-label="Scrollable transaction table">
           <table className="w-full min-w-[680px] text-left text-sm">
             <thead className="bg-[#faf8f4] text-xs uppercase tracking-wider text-slate-400">
               <tr>

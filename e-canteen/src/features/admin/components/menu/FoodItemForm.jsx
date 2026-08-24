@@ -76,9 +76,9 @@ export default function FoodItemForm({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
-      <div className="max-h-[calc(100vh-2rem)] w-full max-w-lg overflow-y-auto rounded-[2rem] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border border-[#e5e0d7] bg-white shadow-2xl">
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#ebe6de] bg-white/95 p-6 backdrop-blur">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-2 backdrop-blur-sm sm:p-4">
+      <div className="max-h-[calc(100dvh-1rem)] w-full max-w-lg overflow-y-auto rounded-2xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border border-[#e5e0d7] bg-white shadow-2xl sm:max-h-[calc(100dvh-2rem)] sm:rounded-[2rem]">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#ebe6de] bg-white/95 p-4 backdrop-blur sm:p-6">
           <h2 className="text-xl font-black tracking-[-.03em] text-[#17211b]">
             {editingItem ? "Edit Menu Item" : "Add New Item"}
           </h2>
@@ -90,7 +90,7 @@ export default function FoodItemForm({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5 p-6">
+        <form onSubmit={handleSubmit} className="space-y-5 p-4 sm:p-6">
           <div>
             <label className="mb-2 block text-xs font-black text-slate-500">
               Item Name
@@ -122,7 +122,7 @@ export default function FoodItemForm({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-4 min-[390px]:grid-cols-2">
             <div>
               <label className="mb-2 block text-xs font-black text-slate-500">
                 Price (INR)
@@ -200,7 +200,7 @@ export default function FoodItemForm({
             <span className="text-sm text-gray-700">Available for order</span>
           </label>
 
-          <div className="flex gap-3 pt-4">
+          <div className="flex flex-col-reverse gap-3 pt-4 min-[390px]:flex-row">
             <button
               type="button"
               onClick={onClose}

@@ -21,22 +21,22 @@ export default function Profile({
 }) {
   return (
     <div className="max-w-4xl mx-auto">
-      <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
-        <div className="flex justify-between items-center mb-6">
+      <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
+        <div className="mb-6 flex flex-col gap-3 min-[430px]:flex-row min-[430px]:items-center min-[430px]:justify-between">
           <h2 className="text-2xl font-bold text-gray-900">My Profile</h2>
           {!isEditingProfile ? (
             <button
               onClick={() => setIsEditingProfile(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-medium transition-all duration-200"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 py-2 text-white transition-all duration-200 hover:bg-orange-600 min-[430px]:w-auto"
             >
               <Edit3 className="w-4 h-4" />
               Edit Profile
             </button>
           ) : (
-            <div className="flex gap-2">
+            <div className="grid grid-cols-2 gap-2 min-[430px]:flex">
               <button
                 onClick={() => setIsEditingProfile(false)}
-                className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 hover:bg-gray-50 rounded-xl font-medium transition-all duration-200"
+                className="flex items-center justify-center gap-2 rounded-xl border border-gray-300 px-3 py-2 text-gray-700 transition-all duration-200 hover:bg-gray-50 sm:px-4"
               >
                 <X className="w-4 h-4" />
                 Cancel
@@ -44,7 +44,7 @@ export default function Profile({
               <button
                 onClick={handleSaveProfile}
                 disabled={loading}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl font-medium transition-all duration-200 ${
+                className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2 font-medium transition-all duration-200 sm:px-4 ${
                   loading
                     ? "bg-gray-400 cursor-not-allowed text-white"
                     : "bg-orange-500 hover:bg-orange-600 text-white"
@@ -57,7 +57,7 @@ export default function Profile({
           )}
         </div>
 
-        <div className="flex items-center gap-6 mb-8 p-6 border border-gray-200 rounded-xl">
+        <div className="mb-8 flex flex-col items-center gap-4 rounded-xl border border-gray-200 p-4 text-center min-[430px]:flex-row min-[430px]:gap-6 min-[430px]:p-6 min-[430px]:text-left">
           <div className="relative">
             {userProfile.avatar ? (
               <img
@@ -86,12 +86,12 @@ export default function Profile({
               </label>
             )}
           </div>
-          <div>
+          <div className="min-w-0">
             <h3 className="text-lg font-semibold text-gray-900">
               {userProfile.fullName || userProfile.fullname || "User"}
             </h3>
             <p className="text-gray-600">Food Enthusiast</p>
-            <p className="text-sm text-gray-500">{userProfile.email}</p>
+            <p className="break-all text-sm text-gray-500">{userProfile.email}</p>
           </div>
         </div>
 
@@ -153,7 +153,7 @@ function ProfileField({
   editable = true,
 }) {
   return (
-    <div className="p-4 border border-gray-200 rounded-xl">
+    <div className="rounded-xl border border-gray-200 p-3 sm:p-4">
       <label className="block text-sm font-medium text-gray-700 mb-2">
         {createElement(Icon, { className: "w-4 h-4 inline mr-2" })}
         {label}
@@ -177,7 +177,7 @@ function ProfileField({
           />
         )
       ) : (
-        <p className="text-gray-900 font-medium">{value || "Not set"}</p>
+        <p className="break-words font-medium text-gray-900">{value || "Not set"}</p>
       )}
     </div>
   );

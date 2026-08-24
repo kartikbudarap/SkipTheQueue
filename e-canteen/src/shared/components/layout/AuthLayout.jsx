@@ -122,7 +122,7 @@ export default function AuthLayout({ children }) {
       </section>
 
       <section className="flex min-h-screen flex-col">
-        <header className="flex items-center justify-between px-5 py-5 sm:px-8 lg:px-10">
+        <header className="mobile-safe-top flex items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:py-5 lg:px-10">
           <button
             onClick={() => navigate("/")}
             className="flex items-center gap-2.5 lg:hidden"
@@ -130,20 +130,20 @@ export default function AuthLayout({ children }) {
             <span className="grid h-10 w-10 place-items-center rounded-2xl bg-[#17211b] text-white">
               <Utensils className="h-4.5 w-4.5" />
             </span>
-            <span className="font-extrabold tracking-tight text-[#17211b]">
+            <span className="hidden font-extrabold tracking-tight text-[#17211b] min-[390px]:block">
               Campus Canteen
             </span>
           </button>
           <button
             onClick={() => navigate("/")}
-            className="ml-auto inline-flex items-center gap-2 rounded-full border border-[#ded9cf] bg-white/70 px-4 py-2 text-sm font-bold text-[#536158] transition hover:border-[#bdb6a9] hover:bg-white focus-ring"
+            className="ml-auto inline-flex shrink-0 items-center gap-2 rounded-full border border-[#ded9cf] bg-white/70 px-3 py-2 text-xs font-bold text-[#536158] transition hover:border-[#bdb6a9] hover:bg-white focus-ring sm:px-4 sm:text-sm"
           >
             <ArrowLeft className="h-4 w-4" /> Back home
           </button>
         </header>
 
-        <div className="flex flex-1 items-center justify-center px-5 pb-12 pt-4 sm:px-8 lg:px-12">
-          <div className="w-full max-w-[470px] rounded-[30px] border border-[#e5e0d7] bg-white p-6 shadow-[0_24px_80px_rgba(42,37,28,0.09)] sm:p-9">
+        <div className="flex flex-1 items-center justify-center px-3 pb-8 pt-2 sm:px-8 sm:pb-12 sm:pt-4 lg:px-12">
+          <div className="w-full max-w-[470px] rounded-3xl border border-[#e5e0d7] bg-white p-5 shadow-[0_24px_80px_rgba(42,37,28,0.09)] sm:rounded-[30px] sm:p-9">
             {children}
 
             <div className="mt-8 border-t border-[#eeeae2] pt-6 text-center text-sm text-[#6d766f]">
