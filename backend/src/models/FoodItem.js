@@ -18,6 +18,10 @@ const foodItemSchema = new mongoose.Schema(
       type: String,
       default: ''
     },
+    imagePublicId: {
+      type: String,
+      default: ''
+    },
     ingredients: {
       type: [String],
       default: []

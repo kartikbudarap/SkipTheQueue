@@ -1,5 +1,9 @@
 const FoodItem = require('../models/FoodItem');
-const { removeLocalUpload } = require('../utils/localUploads');
+const {
+  deleteCloudinaryImage,
+  deleteStoredImage,
+  uploadImage
+} = require('../services/image.service');
 
 function escapeRegex(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -32,12 +36,6 @@ function getValidationMessage(error) {
   return Object.values(error.errors)
     .map((validationError) => validationError.message)
     .join(', ');
-}
-
-function addUploadedImage(data, file) {
-  if (file) {
-    data.image = `/uploads/${file.filename}`;
-  }
 }
 
 function convertPriceToNumber(data) {
@@ -82,21 +80,38 @@ async function getFoodItemById(req, res) {
 }
 
 async function createFoodItem(req, res) {
+  let uploadedImage;
+  let itemWasSaved = false;
+
   try {
     const foodData = { ...req.body };
-    addUploadedImage(foodData, req.file);
     convertPriceToNumber(foodData);
+
+    if (req.file) {
+      uploadedImage = await uploadImage(req.file, 'food-items');
+      foodData.image = uploadedImage.url;
+      foodData.imagePublicId = uploadedImage.publicId;
+    }
 
     const foodItem = new FoodItem(foodData);
     await foodItem.save();
+    itemWasSaved = true;
 
     return res.status(201).json({
       message: 'Food item created successfully',
       data: foodItem
     });
   } catch (error) {
+    if (uploadedImage && !itemWasSaved) {
+      await deleteCloudinaryImage(uploadedImage.publicId).catch(() => {});
+    }
+
     if (error.name === 'ValidationError') {
       return res.status(400).json({ error: getValidationMessage(error) });
+    }
+
+    if (error.statusCode) {
+      return res.status(error.statusCode).json({ error: error.message });
     }
 
     return res.status(500).json({ error: 'Failed to create food item' });
@@ -104,6 +119,9 @@ async function createFoodItem(req, res) {
 }
 
 async function updateFoodItem(req, res) {
+  let uploadedImage;
+  let itemWasUpdated = false;
+
   try {
     const existingItem = await FoodItem.findById(req.params.id);
     if (!existingItem) {
@@ -111,8 +129,13 @@ async function updateFoodItem(req, res) {
     }
 
     const updateData = { ...req.body };
-    addUploadedImage(updateData, req.file);
     convertPriceToNumber(updateData);
+
+    if (req.file) {
+      uploadedImage = await uploadImage(req.file, 'food-items');
+      updateData.image = uploadedImage.url;
+      updateData.imagePublicId = uploadedImage.publicId;
+    }
 
     const foodItem = await FoodItem.findByIdAndUpdate(
       req.params.id,
@@ -121,12 +144,21 @@ async function updateFoodItem(req, res) {
     );
 
     if (!foodItem) {
+      if (uploadedImage) {
+        await deleteCloudinaryImage(uploadedImage.publicId).catch(() => {});
+      }
       return res.status(404).json({ error: 'Food item not found' });
     }
+    itemWasUpdated = true;
 
     const imageWasReplaced = req.file && existingItem.image !== foodItem.image;
     if (imageWasReplaced) {
-      await removeLocalUpload(existingItem.image);
+      await deleteStoredImage({
+        publicId: existingItem.imagePublicId,
+        url: existingItem.image
+      }).catch((error) => {
+        console.warn('Unable to remove previous food image:', error.message);
+      });
     }
 
     return res.json({
@@ -134,12 +166,20 @@ async function updateFoodItem(req, res) {
       data: foodItem
     });
   } catch (error) {
+    if (uploadedImage && !itemWasUpdated) {
+      await deleteCloudinaryImage(uploadedImage.publicId).catch(() => {});
+    }
+
     if (error.name === 'ValidationError') {
       return res.status(400).json({ error: getValidationMessage(error) });
     }
 
     if (error.name === 'CastError') {
       return res.status(400).json({ error: 'Invalid food item ID' });
+    }
+
+    if (error.statusCode) {
+      return res.status(error.statusCode).json({ error: error.message });
     }
 
     return res.status(500).json({ error: 'Failed to update food item' });
@@ -154,7 +194,12 @@ async function deleteFoodItem(req, res) {
       return res.status(404).json({ error: 'Food item not found' });
     }
 
-    await removeLocalUpload(foodItem.image);
+    await deleteStoredImage({
+      publicId: foodItem.imagePublicId,
+      url: foodItem.image
+    }).catch((error) => {
+      console.warn('Unable to remove deleted food image:', error.message);
+    });
     return res.json({ message: 'Food item deleted successfully' });
   } catch (error) {
     if (error.name === 'CastError') {

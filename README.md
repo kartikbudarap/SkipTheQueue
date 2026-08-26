@@ -42,7 +42,7 @@ A full-stack food ordering system for campus canteens. Students browse the menu,
 | Auth         | JWT + bcrypt, OTP via Nodemailer            |
 | Payments     | Razorpay + signed local demo sessions       |
 | Realtime     | Socket.io                                   |
-| Uploads      | Multer                                      |
+| Uploads      | Multer + Cloudinary                         |
 | Security     | HMAC-SHA256 hashing, AES-256-GCM encryption, timing-safe comparison |
 
 ## Repository Structure
@@ -61,8 +61,7 @@ campus-canteen/
 │   │   ├── scripts/      # Demo data seeder
 │   │   ├── services/     # Reusable auth, OTP, payment, and pickup business logic
 │   │   └── utils/        # Order pricing, pickup credential helpers
-│   ├── test/             # Node.js test runner tests
-│   ├── uploads/          # User-uploaded images (gitignored)
+│   ├── uploads/          # Legacy local images (new uploads use Cloudinary)
 │   ├── server.js         # Environment, database, HTTP, Socket.IO, and process startup
 │   └── .env.example      # Environment variable template
 │
@@ -107,6 +106,15 @@ JWT_SECRET=replace_with_a_long_random_secret
 OTP_SECRET=replace_with_a_separate_long_random_secret
 PICKUP_SECRET=replace_with_a_separate_long_random_secret
 
+# Cloudinary image storage
+CLOUDINARY_CLOUD_NAME=replace_with_your_cloud_name
+CLOUDINARY_API_KEY=replace_with_your_api_key
+CLOUDINARY_API_SECRET=replace_with_your_api_secret
+
+# Gmail/Nodemailer OTP delivery
+EMAIL_USER=replace_with_your_gmail_address
+EMAIL_PASS=replace_with_your_gmail_app_password
+
 # Optional: add Razorpay Test Mode keys to use hosted checkout.
 # Without them, the app uses the signed local demo payment simulator.
 RAZORPAY_KEY_ID=rzp_test_replace_me
@@ -127,6 +135,7 @@ Optional variables (add to `.env` as needed):
 | `RAZORPAY_WEBHOOK_SECRET` | Validates asynchronous Razorpay payment callbacks |
 | `EMAIL_USER`          | Gmail address for OTP emails                   |
 | `EMAIL_PASS`          | Gmail app password                             |
+| `CLOUDINARY_URL`      | Optional single-variable alternative to the three Cloudinary credential variables |
 
 ### Frontend
 
@@ -175,7 +184,6 @@ When a seller marks a paid order as **ready**, the API creates an encrypted, exp
 | --------------- | -------------------------------------------- |
 | `npm run dev`   | Start the API with nodemon (hot reload)      |
 | `npm start`     | Run the API in production mode               |
-| `npm test`      | Run backend security and business-rule tests |
 
 ### Frontend
 
@@ -274,7 +282,7 @@ The server authenticates WebSocket connections using the same JWT token. Clients
 
 ## Notes
 
-- Uploaded files are served from `/uploads`
+- New food images, avatars, and restaurant logos are stored in Cloudinary; legacy local files remain available from `/uploads`
 - Demo data can be initialized through the admin-only `POST /api/init-demo` route
 - The server sets security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) on every response
 - Request body size is limited to 1 MB

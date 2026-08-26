@@ -47,29 +47,138 @@ function matchesOTP(candidate, expectedHash) {
     && crypto.timingSafeEqual(candidateHash, storedHash);
 }
 
-function getEmailContent(type, otp) {
+function buildOTPEmail(type, otp) {
   const isPasswordReset = type === 'password_reset';
+  const code = String(otp);
+  const currentYear = new Date().getFullYear();
+  const copy = isPasswordReset
+    ? {
+      subject: 'Reset your Campus Canteen password',
+      preheader: `Use ${code} to reset your Campus Canteen password.`,
+      eyebrow: 'Password reset',
+      title: 'Reset your password',
+      message: 'We received a request to reset the password for your Campus Canteen account.',
+      instruction: 'Enter this verification code to continue:',
+      ignored: 'If you did not request a password reset, you can safely ignore this email. Your password will stay unchanged.'
+    }
+    : {
+      subject: 'Verify your Campus Canteen email',
+      preheader: `Use ${code} to verify your Campus Canteen email.`,
+      eyebrow: 'Welcome to Campus Canteen',
+      title: 'Verify your email',
+      message: 'You are one quick step away from ordering ahead and skipping the campus queue.',
+      instruction: 'Enter this verification code to finish creating your account:',
+      ignored: 'If you did not create a Campus Canteen account, you can safely ignore this email.'
+    };
 
   return {
-    subject: isPasswordReset
-      ? 'Password Reset OTP - Food Ordering System'
-      : 'Email Verification - Food Ordering System',
-    html: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #ef4444;">Food Ordering System</h2>
-        <div style="background: #f8fafc; padding: 20px; border-radius: 10px;">
-          <h3>${isPasswordReset ? 'Password Reset' : 'Email Verification'}</h3>
-          <p>Your verification code is:</p>
-          <div style="font-size: 32px; font-weight: bold; color: #ef4444; letter-spacing: 8px; text-align: center; margin: 20px 0;">
-            ${otp}
-          </div>
-          <p>This code will expire in 10 minutes.</p>
-          <p style="color: #6b7280; font-size: 12px;">
-            If you didn't request this, please ignore this email.
-          </p>
-        </div>
-      </div>
-    `
+    subject: copy.subject,
+    text: [
+      'Campus Canteen',
+      copy.title,
+      '',
+      copy.message,
+      copy.instruction,
+      '',
+      code,
+      '',
+      'This code expires in 10 minutes.',
+      'Never share this code with anyone.',
+      '',
+      copy.ignored
+    ].join('\n'),
+    html: `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="supported-color-schemes" content="light">
+    <title>${copy.subject}</title>
+    <style>
+      @media only screen and (max-width: 480px) {
+        .email-shell { padding: 20px 10px !important; }
+        .email-card-content { padding-left: 22px !important; padding-right: 22px !important; }
+        .email-title { font-size: 28px !important; line-height: 34px !important; }
+        .email-code { padding-left: 6px !important; font-size: 32px !important; line-height: 40px !important; letter-spacing: 6px !important; }
+      }
+    </style>
+  </head>
+  <body style="margin:0; padding:0; background-color:#f3f0e9; color:#17211b;">
+    <div style="display:none; max-height:0; overflow:hidden; opacity:0; color:transparent; mso-hide:all;">
+      ${copy.preheader}
+    </div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%; background-color:#f3f0e9; border-collapse:collapse;">
+      <tr>
+        <td class="email-shell" align="center" style="padding:32px 16px;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%; max-width:600px; border-collapse:separate;">
+            <tr>
+              <td style="padding:0 4px 20px;">
+                <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;">
+                  <tr>
+                    <td width="44" height="44" align="center" valign="middle" style="width:44px; height:44px; border-radius:14px; background-color:#ef6a3a; color:#ffffff; font-family:Arial,sans-serif; font-size:18px; font-weight:800;">
+                      CC
+                    </td>
+                    <td style="padding-left:12px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;">
+                      <div style="font-size:17px; line-height:22px; font-weight:800; letter-spacing:-0.3px; color:#17211b;">Campus Canteen</div>
+                      <div style="font-size:11px; line-height:16px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#8a928c;">Order ahead</div>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="overflow:hidden; border:1px solid #e5dfd5; border-top:5px solid #ef6a3a; border-radius:24px; background-color:#fffdf9; box-shadow:0 18px 50px rgba(31,38,33,0.08);">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%; border-collapse:collapse;">
+                  <tr>
+                    <td class="email-card-content" style="padding:42px 40px 18px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;">
+                      <div style="margin:0 0 14px; font-size:11px; line-height:16px; font-weight:800; letter-spacing:1.7px; text-transform:uppercase; color:#d9562d;">${copy.eyebrow}</div>
+                      <h1 class="email-title" style="margin:0; font-size:32px; line-height:38px; font-weight:850; letter-spacing:-1px; color:#17211b;">${copy.title}</h1>
+                      <p style="margin:16px 0 0; font-size:16px; line-height:26px; color:#5e6962;">${copy.message}</p>
+                      <p style="margin:8px 0 0; font-size:16px; line-height:26px; color:#5e6962;">${copy.instruction}</p>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="email-card-content" style="padding:14px 40px 12px;">
+                      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%; border-collapse:separate; border-radius:18px; background-color:#17211b;">
+                        <tr>
+                          <td align="center" style="padding:24px 16px 22px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;">
+                            <div style="margin:0 0 8px; font-size:10px; line-height:14px; font-weight:800; letter-spacing:1.8px; text-transform:uppercase; color:#aeb8b1;">Your verification code</div>
+                            <div class="email-code" style="padding-left:9px; font-family:'Courier New',Courier,monospace; font-size:40px; line-height:48px; font-weight:800; letter-spacing:9px; color:#ff946c;">${code}</div>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="email-card-content" style="padding:12px 40px 40px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;">
+                      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%; border-collapse:separate; border-radius:16px; background-color:#fff4e8;">
+                        <tr>
+                          <td width="44" valign="top" style="width:44px; padding:16px 0 16px 16px; font-size:20px; line-height:24px;">&#9201;</td>
+                          <td style="padding:16px 16px 16px 8px;">
+                            <div style="font-size:13px; line-height:19px; font-weight:800; color:#9a431f;">Expires in 10 minutes</div>
+                            <div style="margin-top:2px; font-size:12px; line-height:18px; color:#a85d3c;">For your security, never share this code with anyone.</div>
+                          </td>
+                        </tr>
+                      </table>
+                      <p style="margin:22px 0 0; font-size:12px; line-height:19px; color:#7a847d;">${copy.ignored}</p>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td align="center" style="padding:20px 20px 0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;">
+                <p style="margin:0; font-size:11px; line-height:18px; color:#8a928c;">&copy; ${currentYear} Campus Canteen &middot; Built for busy campus days.</p>
+                <p style="margin:4px 0 0; font-size:10px; line-height:16px; color:#a3aaa5;">This is an automated security email. Please do not reply.</p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`
   };
 }
 
@@ -79,12 +188,16 @@ function generateOTP() {
 
 async function sendOTP(email, otp, type = 'password_reset') {
   try {
-    const { subject, html } = getEmailContent(type, otp);
+    const { subject, text, html } = buildOTPEmail(type, otp);
 
     await emailTransporter.sendMail({
-      from: process.env.EMAIL_USER,
+      from: {
+        name: 'Campus Canteen',
+        address: process.env.EMAIL_USER
+      },
       to: email,
       subject,
+      text,
       html
     });
 
@@ -184,6 +297,7 @@ async function cleanupExpiredOTPs() {
 }
 
 const emailService = {
+  buildOTPEmail,
   generateOTP,
   sendOTP,
   storeOTP,

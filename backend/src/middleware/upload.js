@@ -1,37 +1,16 @@
-const crypto = require('crypto');
-const fs = require('fs');
-const path = require('path');
 const multer = require('multer');
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
-const UPLOADS_DIRECTORY = path.resolve(__dirname, '../../uploads');
 
-const EXTENSION_BY_MIME_TYPE = {
-  'image/jpeg': '.jpg',
-  'image/png': '.png',
-  'image/webp': '.webp',
-  'image/gif': '.gif'
-};
-
-function ensureUploadsDirectoryExists() {
-  if (!fs.existsSync(UPLOADS_DIRECTORY)) {
-    fs.mkdirSync(UPLOADS_DIRECTORY, { recursive: true });
-  }
-}
-
-function createUniqueFilename(file) {
-  const extension = EXTENSION_BY_MIME_TYPE[file.mimetype];
-
-  if (!extension) {
-    throw new Error('Only JPEG, PNG, WebP, and GIF images are allowed');
-  }
-
-  const randomPart = crypto.randomBytes(8).toString('hex');
-  return `${file.fieldname}-${Date.now()}-${randomPart}${extension}`;
-}
+const ALLOWED_IMAGE_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif'
+]);
 
 function acceptImageFilesOnly(req, file, done) {
-  const isSupportedImage = Boolean(EXTENSION_BY_MIME_TYPE[file.mimetype]);
+  const isSupportedImage = ALLOWED_IMAGE_TYPES.has(file.mimetype);
 
   if (!isSupportedImage) {
     return done(new Error('Only image files are allowed!'), false);
@@ -40,26 +19,13 @@ function acceptImageFilesOnly(req, file, done) {
   return done(null, true);
 }
 
-ensureUploadsDirectoryExists();
-
-const storage = multer.diskStorage({
-  destination(req, file, done) {
-    done(null, UPLOADS_DIRECTORY);
-  },
-  filename(req, file, done) {
-    try {
-      done(null, createUniqueFilename(file));
-    } catch (error) {
-      done(error);
-    }
-  }
-});
-
 const upload = multer({
-  storage,
+  // Files stay in memory only until the controller streams them to Cloudinary.
+  storage: multer.memoryStorage(),
   fileFilter: acceptImageFilesOnly,
   limits: {
-    fileSize: MAX_FILE_SIZE
+    fileSize: MAX_FILE_SIZE,
+    files: 1
   }
 });
 

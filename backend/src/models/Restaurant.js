@@ -40,6 +40,7 @@ const restaurantSchema = new mongoose.Schema(
     },
     description: String,
     logo: String,
+    logoPublicId: String,
     socialMedia: {
       facebook: String,
       instagram: String,

@@ -1,6 +1,10 @@
 const User = require('../models/User');
 const { hashPassword, passwordMatches } = require('../services/auth.service');
-const { removeLocalUpload } = require('../utils/localUploads');
+const {
+  deleteCloudinaryImage,
+  deleteStoredImage,
+  uploadImage
+} = require('../services/image.service');
 
 function getValidationMessage(error) {
   return Object.values(error.errors)
@@ -18,10 +22,6 @@ function buildProfileUpdate(req) {
     update.specialization = req.body.specialization;
   }
 
-  if (req.file) {
-    update.avatar = `/uploads/${req.file.filename}`;
-  }
-
   return update;
 }
 
@@ -33,18 +33,33 @@ function getProfile(req, res) {
 }
 
 async function updateProfile(req, res) {
+  let uploadedImage;
+  let profileWasUpdated = false;
+
   try {
     const update = buildProfileUpdate(req);
+
+    if (req.file) {
+      uploadedImage = await uploadImage(req.file, 'avatars');
+      update.avatar = uploadedImage.url;
+      update.avatarPublicId = uploadedImage.publicId;
+    }
 
     const user = await User.findByIdAndUpdate(
       req.user._id,
       update,
       { new: true, runValidators: true }
     ).select('-password');
+    profileWasUpdated = true;
 
     const avatarWasReplaced = req.file && req.user.avatar !== user.avatar;
     if (avatarWasReplaced) {
-      await removeLocalUpload(req.user.avatar);
+      await deleteStoredImage({
+        publicId: req.user.avatarPublicId,
+        url: req.user.avatar
+      }).catch((error) => {
+        console.warn('Unable to remove previous avatar:', error.message);
+      });
     }
 
     return res.json({
@@ -52,8 +67,16 @@ async function updateProfile(req, res) {
       data: user
     });
   } catch (error) {
+    if (uploadedImage && !profileWasUpdated) {
+      await deleteCloudinaryImage(uploadedImage.publicId).catch(() => {});
+    }
+
     if (error.name === 'ValidationError') {
       return res.status(400).json({ error: getValidationMessage(error) });
+    }
+
+    if (error.statusCode) {
+      return res.status(error.statusCode).json({ error: error.message });
     }
 
     return res.status(500).json({ error: 'Failed to update profile' });
