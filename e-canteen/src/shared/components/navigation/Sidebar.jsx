@@ -7,7 +7,7 @@ const accents = {
     soft: "bg-orange-50 text-orange-700",
     label: "Student workspace",
   },
-  seller: {
+  staff: {
     solid: "bg-orange-500",
     soft: "bg-orange-50 text-orange-700",
     label: "Kitchen workspace",

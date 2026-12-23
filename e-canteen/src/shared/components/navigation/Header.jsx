@@ -3,7 +3,7 @@ import { Bell, CheckCheck, Menu, ShoppingCart, X } from "lucide-react";
 
 const roleCopy = {
   user: "Discover something delicious",
-  seller: "Keep the kitchen moving",
+  staff: "Keep the kitchen moving",
   admin: "Your business at a glance",
 };
 
@@ -29,7 +29,7 @@ export default function Header({
     userProfile?.name ||
     (role === "admin"
       ? "Administrator"
-      : role === "seller"
+      : role === "staff"
         ? "Kitchen team"
         : "Student");
   const unread = useMemo(

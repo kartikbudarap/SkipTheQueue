@@ -74,7 +74,7 @@ function sendOrderEvent(eventName, order) {
   const customerId = String(order.user?._id || order.user);
 
   socketServer
-    .to('role:seller')
+    .to('role:staff')
     .to('role:admin')
     .emit(eventName, order);
 

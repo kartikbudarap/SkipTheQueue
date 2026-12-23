@@ -16,7 +16,7 @@ function buildProfileUpdate(req) {
   const { fullname, phone, address } = req.body;
   const update = { fullname, phone, address };
 
-  if (req.user.role === 'seller') {
+  if (req.user.role === 'staff') {
     update.shiftTiming = req.body.shiftTiming;
     update.experience = req.body.experience;
     update.specialization = req.body.specialization;

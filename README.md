@@ -1,313 +1,313 @@
-# Campus E-Canteen
+# SkipTheQueue
 
-A full-stack food ordering system for campus canteens. Students browse the menu, add items to a cart, pay online, and pick up their food using a secure QR/PIN verification flow. Sellers manage incoming orders in real time, while admins handle menus, analytics, and platform settings.
+SkipTheQueue is a full-stack campus e-canteen application for browsing menus, placing and tracking orders, processing payments, and verifying pickups. It provides separate dashboards for customers, staff, and administrators.
 
 ## Features
 
-- **Menu browsing** with category filters and search
-- **Cart management** with server-side price validation (₹50 minimum order)
-- **Razorpay payments** — hosted checkout in test/live mode with signed demo fallback
-- **OTP-based authentication** — email verification and password reset
-- **Role-based dashboards** — separate views for users, sellers, and admins
-- **Real-time order updates** via Socket.io (order created / status changed)
-- **Secure pickup verification** — encrypted QR code + 6-digit PIN with expiry
-- **Analytics & reports** — revenue charts, order stats, and Excel export
-- **Admin menu management** — CRUD food items with image upload
-- **Restaurant settings** — logo, name, and configuration
-- **Profile management** — avatar upload and password change
+- Browse and search menu items by category
+- Persistent cart with server-verified item prices and quantities
+- Customer, staff, and administrator dashboards
+- JWT authentication, email OTPs, password reset, and email verification
+- Razorpay Test Mode checkout or a signed local demo payment flow
+- Live order creation and status updates through Socket.io
+- Encrypted, expiring QR/PIN pickup credentials
+- Staff pickup verification and payment-safe status transitions
+- Revenue and order analytics with report export
+- Menu, restaurant profile, and user profile management
+- Cloudinary image uploads for menu items, avatars, and restaurant logos
 
 ## Tech Stack
 
-**Frontend**
-
-| Layer        | Technology                                  |
-| ------------ | ------------------------------------------- |
-| Framework    | React 19                                    |
-| Build        | Vite 7                                      |
-| Routing      | React Router 7                              |
-| Styling      | Tailwind CSS 4                              |
-| Charts       | Recharts                                    |
-| Icons        | Lucide React                                |
-| Payments     | Razorpay Checkout                           |
-| QR Codes     | qrcode.react, html5-qrcode                  |
-| Realtime     | socket.io-client                            |
-| Export       | Browser CSV export                          |
-
-**Backend**
-
-| Layer        | Technology                                  |
-| ------------ | ------------------------------------------- |
-| Runtime      | Node.js + Express 5                         |
-| Database     | MongoDB with Mongoose                       |
-| Auth         | JWT + bcrypt, OTP via Nodemailer            |
-| Payments     | Razorpay + signed local demo sessions       |
-| Realtime     | Socket.io                                   |
-| Uploads      | Multer + Cloudinary                         |
-| Security     | HMAC-SHA256 hashing, AES-256-GCM encryption, timing-safe comparison |
+| Area | Technology |
+| --- | --- |
+| Frontend | React 19, Vite 7, React Router 7, Tailwind CSS 4 |
+| UI and Data | Recharts, Lucide React, socket.io-client |
+| QR and Pickup | qrcode.react, html5-qrcode |
+| Backend | Node.js, Express 5 |
+| Database | MongoDB, Mongoose |
+| Authentication | JWT, bcryptjs, Nodemailer |
+| Payments | Razorpay and a local demo payment fallback |
+| Uploads | Multer, Cloudinary |
+| Realtime | Socket.io |
 
 ## Repository Structure
 
 ```text
-campus-canteen/
+SkipTheQueue/
 ├── backend/
 │   ├── src/
-│   │   ├── app.js        # Express instance, middleware, routes, and error handlers
-│   │   ├── config/       # Database and CORS configuration
-│   │   ├── controllers/  # Route handlers (auth, orders, payments, etc.)
-│   │   ├── middleware/   # JWT auth, role authorization, security headers, file upload
-│   │   ├── models/       # Mongoose schemas, including idempotent payment sessions
-│   │   ├── realtime/     # Socket.io initialization and event emitters
-│   │   ├── routes/       # Express route definitions (`*.routes.js`)
-│   │   ├── scripts/      # Demo data seeder
-│   │   ├── services/     # Reusable auth, OTP, payment, and pickup business logic
-│   │   └── utils/        # Order pricing, pickup credential helpers
-│   ├── uploads/          # Legacy local images (new uploads use Cloudinary)
-│   ├── server.js         # Environment, database, HTTP, Socket.IO, and process startup
-│   └── .env.example      # Environment variable template
-│
+│   │   ├── config/       # Database, CORS, and Cloudinary configuration
+│   │   ├── controllers/  # HTTP request handlers
+│   │   ├── middleware/   # Authentication, authorization, uploads, security
+│   │   ├── models/       # Mongoose models
+│   │   ├── realtime/     # Socket.io setup and order events
+│   │   ├── routes/       # Express routes
+│   │   ├── scripts/      # Demo data setup
+│   │   ├── services/     # Auth, email, payment, pickup, and image logic
+│   │   └── utils/        # Pricing and workflow helpers
+│   ├── uploads/          # Legacy locally served images
+│   ├── server.js         # Server startup
+│   └── .env.example
 └── e-canteen/
-    └── src/
-        ├── app/              # Application shell, routes, and dashboard provider
-        ├── features/         # Auth, home, checkout, user, seller, and admin workflows
-        ├── shared/           # Reusable UI, hooks, API client, and session storage
-        ├── index.css         # Tailwind theme and global styles
-        └── main.jsx          # React entry point
+    ├── src/
+    │   ├── app/          # Application shell, providers, and routes
+    │   ├── features/     # Auth, customer, staff, and admin workflows
+    │   └── shared/       # Shared UI, API client, hooks, and utilities
+    ├── vite.config.js
+    └── package.json
 ```
 
-## Setup
+## Prerequisites
 
-### Prerequisites
+- Node.js 18 or later
+- npm
+- MongoDB running locally or a MongoDB Atlas connection string
 
-- **Node.js** 18 or later
-- **npm**
-- **MongoDB** (local) or a MongoDB Atlas connection string
+## Backend Setup
 
-### Backend
-
-```bash
+```powershell
 cd backend
 npm install
+Copy-Item .env.example .env
 ```
 
-Copy the environment template and fill in your values:
+The backend loads `backend/.env` and starts on `http://localhost:5000` by default.
 
-```bash
-cp .env.example .env
-```
+### Required Environment Variables
 
-`.env.example` contents:
+| Variable | Purpose |
+| --- | --- |
+| `MONGODB_URI` | MongoDB connection string |
+| `JWT_SECRET` | JWT signing and verification secret |
+
+If a separate pickup or OTP secret is not configured, the backend falls back to `JWT_SECRET`.
+
+### Optional Environment Variables
+
+| Variable | Purpose | Default |
+| --- | --- |
+| `PORT` | Backend port | `5000` |
+| `CLIENT_URL` | Allowed frontend origin(s), separated by commas | `http://localhost:5173` plus built-in local origins |
+| `NODE_ENV` | Environment mode | Development |
+| `OTP_SECRET` | Secret used to sign and hash OTP data | `JWT_SECRET` |
+| `PICKUP_SECRET` | Secret used for encrypted pickup credentials | `JWT_SECRET` |
+| `PICKUP_TTL_SECONDS` | Pickup credential lifetime | `1800` |
+| `EMAIL_USER` | Gmail/Nodemailer account | None |
+| `EMAIL_PASS` | Gmail app password | None |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name | None |
+| `CLOUDINARY_API_KEY` | Cloudinary API key | None |
+| `CLOUDINARY_API_SECRET` | Cloudinary API secret | None |
+| `CLOUDINARY_URL` | Alternative complete Cloudinary configuration URL | None |
+| `RAZORPAY_KEY_ID` | Razorpay Test Mode key ID | None |
+| `RAZORPAY_KEY_SECRET` | Razorpay Test Mode key secret | None |
+| `RAZORPAY_WEBHOOK_SECRET` | Razorpay webhook signature secret | None |
+
+Example `.env`:
 
 ```env
 NODE_ENV=development
 PORT=5000
 CLIENT_URL=http://localhost:5173
-MONGODB_URI=mongodb://localhost:27017/food-ordering
+MONGODB_URI=mongodb://localhost:27017/e-canteen
 JWT_SECRET=replace_with_a_long_random_secret
 OTP_SECRET=replace_with_a_separate_long_random_secret
 PICKUP_SECRET=replace_with_a_separate_long_random_secret
+PICKUP_TTL_SECONDS=1800
 
-# Cloudinary image storage
-CLOUDINARY_CLOUD_NAME=replace_with_your_cloud_name
-CLOUDINARY_API_KEY=replace_with_your_api_key
-CLOUDINARY_API_SECRET=replace_with_your_api_secret
+EMAIL_USER=your-email@gmail.com
+EMAIL_PASS=your-gmail-app-password
 
-# Gmail/Nodemailer OTP delivery
-EMAIL_USER=replace_with_your_gmail_address
-EMAIL_PASS=replace_with_your_gmail_app_password
+CLOUDINARY_CLOUD_NAME=your-cloud-name
+CLOUDINARY_API_KEY=your-api-key
+CLOUDINARY_API_SECRET=your-api-secret
 
-# Optional: add Razorpay Test Mode keys to use hosted checkout.
-# Without them, the app uses the signed local demo payment simulator.
 RAZORPAY_KEY_ID=rzp_test_replace_me
 RAZORPAY_KEY_SECRET=replace_me
 RAZORPAY_WEBHOOK_SECRET=replace_with_your_webhook_secret
 ```
 
-> [!TIP]
-> The app works without Razorpay keys — it falls back to a signed demo payment simulator. Add test-mode keys when you're ready to try real checkout flows.
+In production, `JWT_SECRET` must contain at least 32 characters.
 
-Optional variables (add to `.env` as needed):
+## Frontend Setup
 
-| Variable              | Purpose                                        |
-| --------------------- | ---------------------------------------------- |
-| `PICKUP_SECRET`       | Separate secret for pickup pass encryption (defaults to `JWT_SECRET`) |
-| `OTP_SECRET`          | Separate HMAC secret used to hash stored OTPs |
-| `PICKUP_TTL_SECONDS`  | Pickup pass expiry (default `1800` = 30 min)   |
-| `RAZORPAY_WEBHOOK_SECRET` | Validates asynchronous Razorpay payment callbacks |
-| `EMAIL_USER`          | Gmail address for OTP emails                   |
-| `EMAIL_PASS`          | Gmail app password                             |
-| `CLOUDINARY_URL`      | Optional single-variable alternative to the three Cloudinary credential variables |
-
-### Frontend
-
-```bash
+```powershell
 cd e-canteen
 npm install
 ```
 
-Create a `.env` file in `e-canteen/`:
+Create `e-canteen/.env` when the API is not running at `http://localhost:5000`:
 
 ```env
 VITE_API_URL=http://localhost:5000
 ```
 
+The frontend also proxies `/api` and `/uploads` to `http://localhost:5000` in Vite development mode.
+
 ## Run Locally
 
-Start the backend:
+Start MongoDB, then open two terminals.
 
-```bash
+Backend:
+
+```powershell
 cd backend
 npm run dev
 ```
 
-Start the frontend in a second terminal:
+Frontend:
 
-```bash
+```powershell
 cd e-canteen
 npm run dev
 ```
 
-The frontend opens at **http://localhost:5173** and proxies API calls to port 5000.
+Open `http://localhost:5173`.
 
-## Secure Pickup Verification
+## Demo Accounts
 
-When a seller marks a paid order as **ready**, the API creates an encrypted, expiring pickup pass. The customer can display its QR code or six-digit fallback PIN. Sellers must verify one of those credentials before the order can move from `ready` to `completed`.
+The demo seeder is available through `POST /api/init-demo` in non-production environments and replaces existing users, menu items, and orders.
 
-- Credentials are encrypted with **AES-256-GCM** and verified via **HMAC-SHA256** with timing-safe comparison
-- Pickup credentials expire automatically and are stored with the order in MongoDB
-- Counter QR scanners can enter the QR token directly into the seller verification field
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@food.com` | `admin123` |
+| Staff | `staff@food.com` | `staff123` |
+| Customer | `user@food.com` | `user123` |
+
+To initialize demo data, sign in as an administrator and call:
+
+```powershell
+curl.exe -X POST http://localhost:5000/api/init-demo `
+  -H "Authorization: Bearer YOUR_ADMIN_JWT"
+```
+
+> [!WARNING]
+> The demo seeder deletes existing demo users and all existing users, food items, and orders before inserting the sample data.
+
+## Payments
+
+The payment flow is:
+
+1. The customer submits cart items to `POST /api/payment/razorpay/order`.
+2. The backend reads current prices from MongoDB and creates a checkout session.
+3. The customer completes checkout or a local demo payment.
+4. `POST /api/payment/razorpay/verify` verifies the result and creates the order.
+5. Direct `POST /api/orders` requests are rejected.
+
+When Razorpay keys are absent, development mode uses a signed demo session. Demo payments are disabled in production. Razorpay webhooks use the raw request body and require `RAZORPAY_WEBHOOK_SECRET`.
+
+## Pickup Verification
+
+When staff move a paid order to `ready`, the backend creates encrypted pickup credentials containing:
+
+- An encrypted QR token
+- A six-digit fallback PIN
+- An expiration timestamp
+- HMAC hashes for timing-safe verification
+
+Only a staff or administrator account can verify pickup credentials. A ready order must be completed through the pickup endpoint rather than a normal status update.
+
+## Real-Time Events
+
+Socket.io connections use the same JWT token as the HTTP API.
+
+| Event | Direction | Description |
+| --- | --- | --- |
+| `realtime:ready` | Server to client | Confirms the Socket.io connection |
+| `orders:snapshot` | Server to client | Sends recent orders after connection |
+| `order:created` | Server to client | Broadcast after payment verification creates an order |
+| `order:updated` | Server to client | Broadcast after an order status change |
+
+## API Reference
+
+All API routes are prefixed with `/api`. Protected routes require `Authorization: Bearer <JWT>`.
+
+### Authentication
+
+| Method | Endpoint | Access | Purpose |
+| --- | --- | --- | --- |
+| POST | `/api/auth/register` | Public | Register and request email verification |
+| POST | `/api/auth/login` | Public | Log in |
+| GET | `/api/auth/me` | Authenticated | Get the current user |
+| POST | `/api/auth/forgot-password` | Public | Request a password reset OTP |
+| POST | `/api/auth/verify-otp` | Public | Verify a password reset OTP |
+| POST | `/api/auth/reset-password` | Public | Reset the password |
+| POST | `/api/auth/resend-otp` | Public | Resend a password reset OTP |
+| POST | `/api/auth/verify-email` | Public | Verify an email address |
+| POST | `/api/auth/resend-verification` | Public | Resend verification email |
+
+### Menu and Restaurant
+
+| Method | Endpoint | Access | Purpose |
+| --- | --- | --- | --- |
+| GET | `/api/food-items` | Public | List food items |
+| GET | `/api/food-items/data/categories` | Public | List categories |
+| GET | `/api/food-items/:id` | Public | Get a food item |
+| POST | `/api/food-items` | Admin | Create a food item |
+| PUT | `/api/food-items/:id` | Admin | Update a food item |
+| DELETE | `/api/food-items/:id` | Admin | Delete a food item |
+| GET | `/api/restaurant` | Public | Get restaurant details |
+| PUT | `/api/restaurant` | Admin | Update restaurant details |
+
+### Orders and Pickup
+
+| Method | Endpoint | Access | Purpose |
+| --- | --- | --- | --- |
+| GET | `/api/orders` | Authenticated | List role-filtered orders |
+| GET | `/api/orders/:id` | Authenticated | Get an order |
+| POST | `/api/orders` | Authenticated | Disabled; use verified payment flow |
+| PATCH | `/api/orders/:id/status` | Staff/Admin | Update an allowed order status |
+| GET | `/api/orders/stats/overview` | Staff/Admin | Get order statistics |
+| GET | `/api/orders/analytics/overview` | Admin | Get dashboard analytics |
+| GET | `/api/orders/reports/rows` | Admin | Get report rows |
+| GET | `/api/orders/:id/pickup-pass` | Customer | Get the customer's pickup pass |
+| POST | `/api/orders/:id/pickup-pass/reissue` | Staff/Admin | Reissue a pickup pass |
+| POST | `/api/orders/:id/verify-pickup` | Staff/Admin | Verify QR/PIN and complete pickup |
+
+### Payments and Users
+
+| Method | Endpoint | Access | Purpose |
+| --- | --- | --- | --- |
+| POST | `/api/payment/razorpay/order` | Authenticated | Create a provider or demo checkout |
+| POST | `/api/payment/razorpay/verify` | Authenticated | Verify payment and create an order |
+| POST | `/api/payment/razorpay/webhook` | Razorpay signature | Process captured-payment events |
+| GET | `/api/payment/status` | Public | Report payment mode and configuration |
+| GET | `/api/users/profile` | Authenticated | Get profile |
+| PUT | `/api/users/profile` | Authenticated | Update profile or avatar |
+| PUT | `/api/users/change-password` | Authenticated | Change password |
+
+### Utility
+
+| Method | Endpoint | Access | Purpose |
+| --- | --- | --- | --- |
+| GET | `/api/health` | Public | Health check |
+| POST | `/api/init-demo` | Admin, non-production | Replace data with demo records |
 
 ## Available Scripts
 
 ### Backend
 
-| Command         | Description                                  |
-| --------------- | -------------------------------------------- |
-| `npm run dev`   | Start the API with nodemon (hot reload)      |
-| `npm start`     | Run the API in production mode               |
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start with nodemon |
+| `npm start` | Start the API |
 
 ### Frontend
 
-| Command           | Description                        |
-| ----------------- | ---------------------------------- |
-| `npm run dev`     | Start the Vite dev server          |
-| `npm run build`   | Create a production build          |
-| `npm run lint`    | Run ESLint                         |
-| `npm run preview` | Preview the production build       |
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start Vite |
+| `npm run build` | Create a production build |
+| `npm run lint` | Run ESLint |
+| `npm run preview` | Preview the production build |
 
-## API Reference
+## Security Notes
 
-All routes are prefixed with `/api`. Protected routes require a `Bearer` token in the `Authorization` header.
-
-### Auth — `/api/auth`
-
-| Method | Path                  | Auth | Description              |
-| ------ | --------------------- | ---- | ------------------------ |
-| POST   | `/register`           | No   | Register a new user      |
-| POST   | `/login`              | No   | Log in and receive JWT   |
-| GET    | `/me`                 | Yes  | Get current user profile |
-| POST   | `/forgot-password`    | No   | Request password reset OTP |
-| POST   | `/verify-otp`         | No   | Verify OTP code          |
-| POST   | `/reset-password`     | No   | Reset password with OTP  |
-| POST   | `/resend-otp`         | No   | Resend OTP               |
-| POST   | `/verify-email`       | No   | Verify email address     |
-| POST   | `/resend-verification`| No   | Resend verification email |
-
-### Food Items — `/api/food-items`
-
-| Method | Path               | Auth  | Description                  |
-| ------ | ------------------ | ----- | ---------------------------- |
-| GET    | `/`                | No    | List all food items          |
-| GET    | `/data/categories` | No    | List available categories    |
-| GET    | `/:id`             | No    | Get a single food item       |
-| POST   | `/`                | Admin | Create food item (with image)|
-| PUT    | `/:id`             | Admin | Update food item             |
-| DELETE | `/:id`             | Admin | Delete food item             |
-
-### Orders — `/api/orders`
-
-| Method | Path                  | Auth          | Description               |
-| ------ | --------------------- | ------------- | ------------------------- |
-| GET    | `/`                   | Yes           | List orders (filtered by role) |
-| GET    | `/stats/overview`     | Seller/Admin  | Order statistics           |
-| GET    | `/analytics/overview` | Admin         | Server-side dashboard aggregation |
-| GET    | `/reports/rows`       | Admin         | Complete report rows for a selected period |
-| GET    | `/:id`                | Yes           | Get order details          |
-| GET    | `/:id/pickup-pass`    | User          | Get encrypted pickup pass  |
-| POST   | `/`                   | Yes           | Disabled; orders require verified payment |
-| PATCH  | `/:id/status`         | Seller/Admin  | Update order status        |
-| POST   | `/:id/verify-pickup`  | Seller/Admin  | Verify pickup credentials  |
-| POST   | `/:id/pickup-pass/reissue` | Seller/Admin | Reissue an expired/locked pass |
-
-### Payments — `/api/payment`
-
-| Method | Path               | Auth | Description                 |
-| ------ | ------------------ | ---- | --------------------------- |
-| POST   | `/razorpay/order`  | Yes  | Create a Razorpay order     |
-| POST   | `/razorpay/verify` | Yes  | Verify Razorpay payment     |
-| POST   | `/razorpay/webhook`| Razorpay signature | Process captured-payment callback |
-| GET    | `/status`          | No   | Get payment gateway status  |
-
-### Restaurant — `/api/restaurant`
-
-| Method | Path | Auth  | Description               |
-| ------ | ---- | ----- | ------------------------- |
-| GET    | `/`  | No    | Get restaurant info       |
-| PUT    | `/`  | Admin | Update restaurant details |
-
-### Users — `/api/users`
-
-| Method | Path               | Auth | Description          |
-| ------ | ------------------ | ---- | -------------------- |
-| GET    | `/profile`         | Yes  | Get user profile     |
-| PUT    | `/profile`         | Yes  | Update profile/avatar|
-| PUT    | `/change-password` | Yes  | Change password      |
-
-### Utility
-
-| Method | Path             | Auth  | Description           |
-| ------ | ---------------- | ----- | --------------------- |
-| GET    | `/api/health`    | No    | Health check          |
-| POST   | `/api/init-demo` | Admin | Seed demo data        |
-
-## Real-Time Events (Socket.io)
-
-The server authenticates WebSocket connections using the same JWT token. Clients automatically join rooms based on their user ID and role.
-
-| Event              | Direction       | Description                              |
-| ------------------ | --------------- | ---------------------------------------- |
-| `orders:snapshot`  | Server → Client | Initial batch of recent orders on connect |
-| `realtime:ready`   | Server → Client | Connection confirmation                   |
-| `order:created`    | Server → Client | Broadcast when a new order is placed      |
-| `order:updated`    | Server → Client | Broadcast when an order status changes    |
-
-## Notes
-
-- New food images, avatars, and restaurant logos are stored in Cloudinary; legacy local files remain available from `/uploads`
-- Demo data can be initialized through the admin-only `POST /api/init-demo` route
-- The server sets security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) on every response
-- Request body size is limited to 1 MB
-
-## Future Enhancements
-
-- [x] Real-time notifications using Socket.io
-- [x] QR code for order pickup
-- [ ] Push notifications for order updates
-- [ ] Rating and review system
-- [ ] Multiple restaurant support
-- [ ] Loyalty points system
-- [ ] Mobile app (React Native)
-- [ ] Advanced analytics dashboard
-- [ ] PDF invoice generation
-- [ ] WhatsApp order notifications
-- [ ] Rate limiting for authentication, OTP, and pickup verification
-
----
-
-## License
-
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
-
----
+- Passwords are hashed with bcrypt
+- API routes use JWT authentication and role authorization
+- Pickup credentials use AES-256-GCM, HMAC-SHA256, and timing-safe comparisons
+- JSON request bodies are limited to 1 MB
+- The server adds common browser security headers
+- The Razorpay webhook route is registered before JSON parsing so the signature can verify the raw body
 
 ## Author
 
@@ -317,27 +317,6 @@ This project is licensed under the MIT License — see the [LICENSE](LICENSE) fi
 - LinkedIn: [Kartikean Budarap](https://www.linkedin.com/in/kartikean-budarap-29722b2b1/)
 - Email: kartikbudarap@gmail.com
 
----
-
-## Acknowledgments
-
-- [MongoDB University](https://university.mongodb.com/) for database tutorials
-- [Razorpay Documentation](https://razorpay.com/docs/) for payment integration guides
-- [React Documentation](https://react.dev/) for frontend best practices
-- [Lucide Icons](https://lucide.dev/) for beautiful icons
-- [Recharts](https://recharts.org/) for data visualization
-- Campus community for testing and feedback
-
----
-
 ## Support
 
-For support, email kartikbudarap@gmail.com or open an issue in the repository.
-
----
-
-<div align="center">
-
-**Built with ❤️ for campus communities**
-
-</div>
+Open an issue in the repository or email kartikbudarap@gmail.com.

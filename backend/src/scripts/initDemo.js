@@ -43,13 +43,13 @@ async function initDemo({ manageConnection = mongoose.connection.readyState === 
         address: "Admin Address, Mumbai"
       },
       {
-        fullname: "Seller User",
-        email: "seller@food.com",
-        password: await bcrypt.hash("seller123", PASSWORD_HASH_ROUNDS),
-        role: "seller",
+        fullname: "Staff User",
+        email: "staff@food.com",
+        password: await bcrypt.hash("staff123", PASSWORD_HASH_ROUNDS),
+        role: "staff",
         emailVerified: true,
         phone: "+91 9876543211",
-        address: "Seller Address, Mumbai"
+        address: "Staff Address, Mumbai"
       },
       {
         fullname: "Regular User",

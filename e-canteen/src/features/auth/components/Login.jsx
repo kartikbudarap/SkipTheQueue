@@ -13,8 +13,8 @@ const loginRoles = [
     Icon: User,
   },
   {
-    value: "seller",
-    label: "Seller",
+    value: "staff",
+    label: "Staff",
     description: "Manage orders",
     Icon: ShoppingBag,
   },
@@ -177,7 +177,7 @@ export default function Login({ onLogin }) {
             <strong>Admin:</strong> admin@food.com / admin123
           </p>
           <p>
-            <strong>Seller:</strong> seller@food.com / seller123
+            <strong>Staff:</strong> staff@food.com / staff123
           </p>
           <p>
             <strong>User:</strong> user@food.com / user123

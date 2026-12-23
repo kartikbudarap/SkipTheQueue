@@ -6,7 +6,7 @@ const { auth, authorize } = require('../middleware/auth');
 
 const router = express.Router();
 const customerOnly = authorize('user');
-const staffOnly = authorize('seller', 'admin');
+const staffOnly = authorize('staff', 'admin');
 const adminOnly = authorize('admin');
 
 // Staff reporting routes must come before /:id.

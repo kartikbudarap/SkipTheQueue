@@ -4,14 +4,14 @@ import useDashboard from "../../app/providers/useDashboard";
 import DashboardLayout from "../../shared/components/layout/DashboardLayout";
 import useToast from "../../shared/hooks/useToast";
 import { getCurrentUser } from "../../shared/lib/authStorage";
-import SellerDashboardContent from "./components/SellerDashboardContent";
+import StaffDashboardContent from "./components/StaffDashboardContent";
 
-function readSellerProfile() {
+function readStaffProfile() {
   const user = getCurrentUser() || {};
 
   return {
-    name: user.fullname || user.name || user.email?.split("@")[0] || "Seller",
-    email: user.email || "seller@restaurant.com",
+    name: user.fullname || user.name || user.email?.split("@")[0] || "Staff",
+    email: user.email || "staff@restaurant.com",
     phone: user.phone || "",
     address: user.address || "",
     shiftTiming: user.shiftTiming || "",
@@ -20,10 +20,10 @@ function readSellerProfile() {
   };
 }
 
-export default function SellerDashboard({ onLogout }) {
+export default function StaffDashboard({ onLogout }) {
   const dashboard = useDashboard();
   const [activeTab, setActiveTab] = useState("orders");
-  const [sellerProfile, setSellerProfile] = useState(readSellerProfile);
+  const [staffProfile, setStaffProfile] = useState(readStaffProfile);
   const toast = useToast();
 
   const updateOrderStatus = async (orderId, status) => {
@@ -108,17 +108,17 @@ export default function SellerDashboard({ onLogout }) {
       activeTab={activeTab}
       setActiveTab={setActiveTab}
       navItems={navItems}
-      userProfile={sellerProfile}
+      userProfile={staffProfile}
       onLogout={onLogout}
-      role="seller"
+      role="staff"
       notifications={headerNotifications}
       notification={toast.notification}
       onDismissNotification={toast.clearToast}
     >
-      <SellerDashboardContent
+      <StaffDashboardContent
         activeTab={activeTab}
         orders={dashboard.orders}
-        profile={{ value: sellerProfile, setValue: setSellerProfile }}
+        profile={{ value: staffProfile, setValue: setStaffProfile }}
         realtimeConnected={dashboard.realtimeConnected}
         actions={{
           updateOrderStatus,

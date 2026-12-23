@@ -13,8 +13,8 @@ const UserDashboard = lazy(() => import("../../features/user/UserDashboard"));
 const AdminDashboard = lazy(
   () => import("../../features/admin/AdminDashboard"),
 );
-const SellerDashboard = lazy(
-  () => import("../../features/seller/SellerDashboard"),
+const StaffDashboard = lazy(
+  () => import("../../features/staff/StaffDashboard"),
 );
 
 function ProtectedRoute({ currentUser, allowedRoles, children }) {
@@ -106,10 +106,10 @@ export default function AppRoutes({ session }) {
         }
       />
       <Route
-        path="/seller/*"
+        path="/staff/*"
         element={
-          <ProtectedRoute currentUser={currentUser} allowedRoles={["seller"]}>
-            <SellerDashboard onLogout={handleLogout} />
+          <ProtectedRoute currentUser={currentUser} allowedRoles={["staff"]}>
+            <StaffDashboard onLogout={handleLogout} />
           </ProtectedRoute>
         }
       />

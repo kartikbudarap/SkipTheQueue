@@ -3,13 +3,13 @@ import { Edit2, Save, X, User, Phone, Mail, MapPin, Clock } from "lucide-react";
 import { apiClient, responseData } from "../../../../shared/lib/apiClient";
 import { readSession, saveSession } from "../../../../shared/lib/authStorage";
 
-export default function SellerProfile({
-  sellerProfile,
-  setSellerProfile,
+export default function StaffProfile({
+  staffProfile,
+  setStaffProfile,
   showToast,
 }) {
   const [isEditing, setIsEditing] = useState(false);
-  const [editData, setEditData] = useState(sellerProfile);
+  const [editData, setEditData] = useState(staffProfile);
 
   const handleSave = async (e) => {
     e.preventDefault();
@@ -29,7 +29,7 @@ export default function SellerProfile({
         phone: user.phone,
         address: user.address,
       };
-      setSellerProfile(updatedProfile);
+      setStaffProfile(updatedProfile);
       setEditData(updatedProfile);
       setIsEditing(false);
       const { token, user: currentUser } = readSession();
@@ -41,7 +41,7 @@ export default function SellerProfile({
   };
 
   const handleCancel = () => {
-    setEditData(sellerProfile);
+    setEditData(staffProfile);
     setIsEditing(false);
   };
 
@@ -209,7 +209,7 @@ export default function SellerProfile({
                 <div className="min-w-0">
                   <p className="text-sm text-gray-600">Full Name</p>
                   <p className="font-medium text-gray-900">
-                    {sellerProfile.name}
+                    {staffProfile.name}
                   </p>
                 </div>
               </div>
@@ -219,7 +219,7 @@ export default function SellerProfile({
                 <div className="min-w-0">
                   <p className="text-sm text-gray-600">Phone Number</p>
                   <p className="break-all font-medium text-gray-900">
-                    {sellerProfile.phone}
+                    {staffProfile.phone}
                   </p>
                 </div>
               </div>
@@ -229,7 +229,7 @@ export default function SellerProfile({
                 <div className="min-w-0">
                   <p className="text-sm text-gray-600">Email Address</p>
                   <p className="font-medium text-gray-900">
-                    {sellerProfile.email}
+                    {staffProfile.email}
                   </p>
                 </div>
               </div>
@@ -239,7 +239,7 @@ export default function SellerProfile({
                 <div>
                   <p className="text-sm text-gray-600">Shift Timing</p>
                   <p className="font-medium text-gray-900">
-                    {sellerProfile.shiftTiming}
+                    {staffProfile.shiftTiming}
                   </p>
                 </div>
               </div>
@@ -249,14 +249,14 @@ export default function SellerProfile({
               <div className="p-4 bg-gray-50 rounded-lg">
                 <p className="text-sm text-gray-600 mb-1">Experience</p>
                 <p className="font-medium text-gray-900">
-                  {sellerProfile.experience}
+                  {staffProfile.experience}
                 </p>
               </div>
 
               <div className="p-4 bg-gray-50 rounded-lg">
                 <p className="text-sm text-gray-600 mb-1">Specialization</p>
                 <p className="font-medium text-gray-900">
-                  {sellerProfile.specialization}
+                  {staffProfile.specialization}
                 </p>
               </div>
             </div>
@@ -266,7 +266,7 @@ export default function SellerProfile({
               <div>
                 <p className="text-sm text-gray-600">Address</p>
                 <p className="font-medium text-gray-900">
-                  {sellerProfile.address}
+                  {staffProfile.address}
                 </p>
               </div>
             </div>

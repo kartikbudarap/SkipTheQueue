@@ -8,7 +8,7 @@ import {
 import { authApi } from "../services/authApi";
 
 export function getDashboardPath(role) {
-  return { admin: "/admin", seller: "/seller", user: "/user" }[role] || "/";
+  return { admin: "/admin", staff: "/staff", user: "/user" }[role] || "/";
 }
 
 export default function useAuthSession(showToast) {

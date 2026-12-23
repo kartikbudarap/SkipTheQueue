@@ -1,7 +1,7 @@
 import OrderManagement from "./orders/OrderManagement";
-import SellerProfile from "./profile/SellerProfile";
+import StaffProfile from "./profile/StaffProfile";
 
-export default function SellerDashboardContent({
+export default function StaffDashboardContent({
   activeTab,
   orders,
   profile,
@@ -22,9 +22,9 @@ export default function SellerDashboardContent({
   }
   if (activeTab === "profile")
     return (
-      <SellerProfile
-        sellerProfile={profile.value}
-        setSellerProfile={profile.setValue}
+      <StaffProfile
+        staffProfile={profile.value}
+        setStaffProfile={profile.setValue}
         showToast={actions.showToast}
       />
     );

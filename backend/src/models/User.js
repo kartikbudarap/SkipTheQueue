@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const USER_ROLES = ['user', 'seller', 'admin'];
+const USER_ROLES = ['user', 'staff', 'admin'];
 const EMAIL_PATTERN = /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/;
 
 const userSchema = new mongoose.Schema(
@@ -49,7 +49,7 @@ const userSchema = new mongoose.Schema(
       default: ''
     },
 
-    // Seller-only profile details
+    // Staff-only profile details
     shiftTiming: {
       type: String,
       default: ''

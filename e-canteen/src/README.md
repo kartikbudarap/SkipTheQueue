@@ -18,7 +18,7 @@ src/
 3. `app/routes/AppRoutes.jsx` maps URLs to public and protected screens.
 4. `features/auth/hooks/useAuthSession.js` owns the logged-in session.
 5. `app/providers/DashboardProvider.jsx` owns shared menu, order, analytics, and realtime data.
-6. `features/` contains the user, seller, admin, checkout, auth, and landing-page workflows.
+6. `features/` contains the user, staff, admin, checkout, auth, and landing-page workflows.
 7. `shared/` contains reusable layout, feedback, storage, and HTTP infrastructure.
 
 ## Boundaries

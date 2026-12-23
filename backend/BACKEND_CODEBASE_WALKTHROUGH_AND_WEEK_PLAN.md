@@ -15,7 +15,7 @@ This plan covers only the `backend` directory. It does not include the React fro
 
 The backend is an Express 5 and MongoDB API for a campus food-ordering system. It provides:
 
-- JWT authentication and role authorization for users, sellers, and admins
+- JWT authentication and role authorization for users, staffs, and admins
 - Email-verification and password-reset OTP flows
 - Public menu browsing and admin menu management
 - Server-authoritative order pricing
@@ -132,9 +132,9 @@ In `orders.routes.js`, static paths such as `/analytics/overview` are declared b
 Stores identity and profile data:
 
 - `fullname`, normalized unique `email`, and password hash
-- `role`: `user`, `seller`, or `admin`
+- `role`: `user`, `staff`, or `admin`
 - phone, address, and Cloudinary avatar URL/public ID
-- seller fields: shift timing, experience, and specialization
+- staff fields: shift timing, experience, and specialization
 - email-verification state
 - timestamps
 
@@ -207,7 +207,7 @@ Controllers translate requests into database or service operations and choose HT
 | `auth.controller.js` | Two-stage registration, login, role/workspace matching, email-verification enforcement, and `/me`. |
 | `email-verification.controller.js` | Consumes verification OTPs, marks users verified, and resends codes. |
 | `password.controller.js` | Account-enumeration-safe reset requests, OTP verification, scoped reset tokens, atomic OTP consumption, and password updates. |
-| `user.controller.js` | Reads/updates the current profile, handles avatar replacement, adds seller fields, and changes passwords. |
+| `user.controller.js` | Reads/updates the current profile, handles avatar replacement, adds staff fields, and changes passwords. |
 | `restaurant.controller.js` | Reads the singleton restaurant and performs admin updates/logo replacement. |
 | `food-item.controller.js` | Builds escaped menu filters and implements create/read/update/delete/category operations. |
 | `order.controller.js` | Applies role-based visibility, returns order details, blocks direct unpaid creation, and enforces status transitions. |
@@ -291,13 +291,13 @@ Connection flow:
 4. Sends `orders:snapshot` containing only orders visible to that role.
 5. Sends `realtime:ready`.
 
-Order events are sent to seller/admin rooms and the owning customer’s personal room. The public emitter functions are `emitOrderCreated()` and `emitOrderUpdated()`.
+Order events are sent to staff/admin rooms and the owning customer’s personal room. The public emitter functions are `emitOrderCreated()` and `emitOrderUpdated()`.
 
 ### Demo-data script
 
 #### `src/scripts/initDemo.js`
 
-Creates known admin, seller, and user accounts, sample menu items, a restaurant profile, and sample orders. It can manage its own database connection when run directly or reuse the application connection through `/api/init-demo`.
+Creates known admin, staff, and user accounts, sample menu items, a restaurant profile, and sample orders. It can manage its own database connection when run directly or reuse the application connection through `/api/init-demo`.
 
 Important: initialization deletes current users, menu items, and orders before inserting demo data. The HTTP route is admin-only and hidden in production, but it is still destructive in development.
 
@@ -337,11 +337,11 @@ All endpoints begin with `/api`. Protected endpoints expect `Authorization: Bear
 | GET | `/orders` | Authenticated | Users receive their own orders; staff receive all orders. |
 | GET | `/orders/:id` | Authenticated | Users are ownership-filtered; staff can access any order. |
 | POST | `/orders` | Authenticated | Always rejects direct creation because payment verification is required. |
-| PATCH | `/orders/:id/status` | Seller/Admin | Apply a valid paid-order state transition. |
+| PATCH | `/orders/:id/status` | Staff/Admin | Apply a valid paid-order state transition. |
 | GET | `/orders/:id/pickup-pass` | User | Return the owning customer’s decrypted ready-order pass. |
-| POST | `/orders/:id/pickup-pass/reissue` | Seller/Admin | Replace an expired or locked pass. |
-| POST | `/orders/:id/verify-pickup` | Seller/Admin | Validate PIN/QR and atomically complete the order. |
-| GET | `/orders/stats/overview` | Seller/Admin | Return operational counts and total completed revenue. |
+| POST | `/orders/:id/pickup-pass/reissue` | Staff/Admin | Replace an expired or locked pass. |
+| POST | `/orders/:id/verify-pickup` | Staff/Admin | Validate PIN/QR and atomically complete the order. |
+| GET | `/orders/stats/overview` | Staff/Admin | Return operational counts and total completed revenue. |
 | GET | `/orders/analytics/overview` | Admin | Return date-bounded faceted analytics. |
 | GET | `/orders/reports/rows` | Admin | Return up to 10,000 report rows for 1–365 days. |
 
@@ -432,7 +432,7 @@ pending -> accepted -> preparing -> ready -> completed
    +-----------+------------+---------+-> cancelled
 ```
 
-- Only seller/admin can update status.
+- Only staff/admin can update status.
 - Non-cancellation processing requires completed payment.
 - Invalid jumps return conflict responses.
 - Normal status updates cannot set `completed`.
@@ -469,10 +469,10 @@ authenticated socket
   -> visible order snapshot
 
 paid order created
-  -> seller room + admin room + customer room
+  -> staff room + admin room + customer room
 
 status/pickup changed
-  -> seller room + admin room + customer room
+  -> staff room + admin room + customer room
 ```
 
 ### Analytics
@@ -564,7 +564,7 @@ Goal: understand the complete persistence layer and straightforward CRUD areas.
 | 10:00–10:35 | Read `User`, `FoodItem`, and `Restaurant` schemas: validation, defaults, indexes, methods, and timestamps. |
 | 10:35–11:05 | Read `Order`, `PaymentSession`, and `OTP`; focus on snapshots, embedded objects, hidden fields, TTL indexes, and unique indexes. |
 | 11:05–11:30 | Trace menu filtering and admin CRUD through food-item routes/controller/model. |
-| 11:30–11:45 | Trace profile and restaurant updates, including role-dependent seller fields. |
+| 11:30–11:45 | Trace profile and restaurant updates, including role-dependent staff fields. |
 | 11:45–12:00 | Trace Multer memory buffering, Cloudinary streaming, URL/public-ID storage, replacement, and legacy cleanup. |
 
 Deliverable: make a one-page model relationship diagram and explain why Order and PaymentSession both snapshot items.
@@ -644,7 +644,7 @@ If you need to finish sooner, combine Monday and Tuesday into one three-hour ses
 6. How can the browser callback and webhook both run without creating two orders?
 7. Why do Order and PaymentSession store item snapshots?
 8. What is the difference between authentication and authorization here?
-9. Why can public registration never create an admin or seller?
+9. Why can public registration never create an admin or staff?
 10. How are OTPs stored, expired, attempt-limited, and consumed?
 11. Why does password reset use both an OTP and a purpose-scoped JWT?
 12. Why are pickup credentials both hashed and encrypted?
